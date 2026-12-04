@@ -6,6 +6,7 @@
 #include "esp_log.h"
 #include "esp_http_server.h"
 #include "esp_http_client.h"
+#include "esp_crt_bundle.h"
 #include "esp_system.h"
 #include "cJSON.h"
 #include <string>
@@ -40,6 +41,7 @@ static esp_err_t send_response(httpd_req_t* req, const char* content_type, const
 
 static esp_err_t send_json(httpd_req_t* req, cJSON* json) {
     char* str = cJSON_PrintUnformatted(json);
+    if (!str) return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "JSON encode failed");
     esp_err_t ret = send_response(req, "application/json", str, strlen(str));
     free(str);
     return ret;
@@ -111,14 +113,6 @@ static esp_err_t api_status(httpd_req_t* req) {
     return ret;
 }
 
-static esp_err_t api_lang_get(httpd_req_t* req) {
-    cJSON* root = cJSON_CreateObject();
-    cJSON_AddStringToObject(root, "language", storage::load_language().c_str());
-    esp_err_t ret = send_json(req, root);
-    cJSON_Delete(root);
-    return ret;
-}
-
 static esp_err_t api_lang_set(httpd_req_t* req) {
     cJSON* root = get_json_body(req);
     if (!root) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid JSON");
@@ -149,39 +143,6 @@ static cJSON* profile_to_json(const storage::AIProfile& p, bool mask_key) {
     return obj;
 }
 
-static esp_err_t api_ai_get(httpd_req_t* req) {
-    auto profiles = storage::load_ai_profiles();
-    std::string active = storage::load_ai_active();
-    cJSON* root = cJSON_CreateObject();
-    cJSON* arr = cJSON_CreateArray();
-    for (const auto& p : profiles) cJSON_AddItemToArray(arr, profile_to_json(p, false));
-    cJSON_AddItemToObject(root, "profiles", arr);
-    cJSON_AddStringToObject(root, "active", active.c_str());
-    esp_err_t ret = send_json(req, root);
-    cJSON_Delete(root);
-    return ret;
-}
-
-static esp_err_t api_ai_set(httpd_req_t* req) {
-    cJSON* root = get_json_body(req);
-    if (!root) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid JSON");
-
-    storage::AIConfig cfg;
-    cJSON* url = cJSON_GetObjectItem(root, "api_url");
-    cJSON* key = cJSON_GetObjectItem(root, "api_key");
-    cJSON* model = cJSON_GetObjectItem(root, "model");
-    cJSON* per = cJSON_GetObjectItem(root, "personality");
-    if (url && cJSON_IsString(url)) cfg.api_url = url->valuestring;
-    if (key && cJSON_IsString(key)) cfg.api_key = key->valuestring;
-    if (model && cJSON_IsString(model)) cfg.model = model->valuestring;
-    if (per && cJSON_IsString(per)) cfg.personality = per->valuestring;
-
-    bool ok = storage::save_ai_config(cfg);
-    if (ok) log("AI config saved: " + cfg.api_url);
-    cJSON_Delete(root);
-    return send_success(req, ok);
-}
-
 static esp_err_t api_ai_profiles_get(httpd_req_t* req) {
     auto profiles = storage::load_ai_profiles();
     std::string active = storage::load_ai_active();
@@ -210,6 +171,7 @@ static esp_err_t api_ai_profiles_set(httpd_req_t* req) {
     int n = cJSON_GetArraySize(profiles_json);
     for (int i = 0; i < n; i++) {
         cJSON* obj = cJSON_GetArrayItem(profiles_json, i);
+        if (!cJSON_IsObject(obj)) continue;
         storage::AIProfile p;
         cJSON* id = cJSON_GetObjectItem(obj, "id");
         cJSON* name = cJSON_GetObjectItem(obj, "name");
@@ -223,6 +185,7 @@ static esp_err_t api_ai_profiles_set(httpd_req_t* req) {
         if (key && cJSON_IsString(key)) {
             std::string key_val = key->valuestring;
             if (key_val.find("******") != std::string::npos) {
+                key_val.clear();
                 for (const auto& e : existing) {
                     if (e.id == p.id) { key_val = e.api_key; break; }
                 }
@@ -237,7 +200,10 @@ static esp_err_t api_ai_profiles_set(httpd_req_t* req) {
     }
 
     bool ok = storage::save_ai_profiles(profiles);
-    if (ok) log("AI profiles saved: " + std::to_string(profiles.size()));
+    if (ok) {
+        if (profiles.empty()) storage::save_ai_active("");
+        log("AI profiles saved: " + std::to_string(profiles.size()));
+    }
     cJSON_Delete(root);
     return send_success(req, ok);
 }
@@ -253,18 +219,15 @@ static esp_err_t api_ai_profiles_delete(httpd_req_t* req) {
         profiles.erase(std::remove_if(profiles.begin(), profiles.end(),
             [&](const storage::AIProfile& p) { return p.id == id->valuestring; }), profiles.end());
         ok = storage::save_ai_profiles(profiles);
-        if (ok) log("AI profile deleted: " + std::string(id->valuestring));
+        if (ok) {
+            if (storage::load_ai_active() == id->valuestring) {
+                storage::save_ai_active(profiles.empty() ? "" : profiles.front().id);
+            }
+            log("AI profile deleted: " + std::string(id->valuestring));
+        }
     }
     cJSON_Delete(root);
     return send_success(req, ok);
-}
-
-static esp_err_t api_ai_active_get(httpd_req_t* req) {
-    cJSON* root = cJSON_CreateObject();
-    cJSON_AddStringToObject(root, "id", storage::load_ai_active().c_str());
-    esp_err_t ret = send_json(req, root);
-    cJSON_Delete(root);
-    return ret;
 }
 
 static esp_err_t api_ai_active_set(httpd_req_t* req) {
@@ -272,9 +235,12 @@ static esp_err_t api_ai_active_set(httpd_req_t* req) {
     if (!root) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid JSON");
 
     cJSON* id = cJSON_GetObjectItem(root, "id");
-    bool ok = (id && cJSON_IsString(id));
+    bool ok = cJSON_IsString(id);
     if (ok) {
-        ok = storage::save_ai_active(id->valuestring);
+        auto profiles = storage::load_ai_profiles();
+        ok = std::any_of(profiles.begin(), profiles.end(),
+            [&](const storage::AIProfile& p) { return p.id == id->valuestring; });
+        if (ok) ok = storage::save_ai_active(id->valuestring);
         if (ok) log("AI active profile: " + std::string(id->valuestring));
     }
     cJSON_Delete(root);
@@ -367,7 +333,9 @@ static esp_err_t api_rgb_set(httpd_req_t* req) {
         int mode = mode_json->valueint;
         if (mode >= 0 && mode <= 4) cfg.mode = mode;
     }
-    if (pin_json && cJSON_IsNumber(pin_json)) cfg.pin = pin_json->valueint;
+    if (pin_json && cJSON_IsNumber(pin_json) && pin_json->valueint >= 0 && pin_json->valueint <= 48) {
+        cfg.pin = pin_json->valueint;
+    }
 
     bool ok = storage::save_rgb_config(cfg);
     if (ok) {
@@ -398,7 +366,7 @@ static esp_err_t api_wifi_add(httpd_req_t* req) {
 
     cJSON* ssid = cJSON_GetObjectItem(root, "ssid");
     cJSON* password = cJSON_GetObjectItem(root, "password");
-    bool ok = (ssid && cJSON_IsString(ssid));
+    bool ok = cJSON_IsString(ssid) && strlen(ssid->valuestring) > 0;
     if (ok) {
         const char* pass = (password && cJSON_IsString(password)) ? password->valuestring : "";
         ok = storage::add_wifi_cred(ssid->valuestring, pass);
@@ -413,7 +381,7 @@ static esp_err_t api_wifi_delete(httpd_req_t* req) {
     if (!root) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid JSON");
 
     cJSON* ssid = cJSON_GetObjectItem(root, "ssid");
-    bool ok = (ssid && cJSON_IsString(ssid));
+    bool ok = cJSON_IsString(ssid) && strlen(ssid->valuestring) > 0;
     if (ok) {
         ok = storage::remove_wifi_cred(ssid->valuestring);
         if (ok) log("WiFi deleted: " + std::string(ssid->valuestring));
@@ -428,7 +396,7 @@ static esp_err_t api_wifi_connect(httpd_req_t* req) {
 
     cJSON* ssid = cJSON_GetObjectItem(root, "ssid");
     cJSON* password = cJSON_GetObjectItem(root, "password");
-    bool ok = (ssid && cJSON_IsString(ssid));
+    bool ok = cJSON_IsString(ssid) && strlen(ssid->valuestring) > 0;
     if (ok) {
         const char* pass = (password && cJSON_IsString(password)) ? password->valuestring : "";
         ok = wifi::connect_sta(ssid->valuestring, pass);
@@ -459,13 +427,14 @@ static esp_err_t api_ap_set(httpd_req_t* req) {
 
     cJSON* ssid = cJSON_GetObjectItem(root, "ssid");
     cJSON* password = cJSON_GetObjectItem(root, "password");
-    bool ok = (ssid && password && cJSON_IsString(ssid) && cJSON_IsString(password));
+    bool ok = cJSON_IsString(ssid) && cJSON_IsString(password) && strlen(ssid->valuestring) > 0;
+    if (ok && strlen(password->valuestring) > 0 && strlen(password->valuestring) < 8) ok = false;
     if (ok) {
         storage::APConfig cfg{ssid->valuestring, password->valuestring};
         ok = storage::save_ap_config(cfg);
         if (ok) {
             log("AP config saved: " + cfg.ssid);
-            wifi::start_ap(cfg);
+            ok = wifi::start_ap(cfg);
         }
     }
     cJSON_Delete(root);
@@ -505,13 +474,13 @@ static esp_err_t api_chat_save(httpd_req_t* req) {
     cJSON* id = cJSON_GetObjectItem(root, "id");
     cJSON* title = cJSON_GetObjectItem(root, "title");
     cJSON* messages = cJSON_GetObjectItem(root, "messages");
-    bool ok = (id && messages && cJSON_IsString(id));
+    bool ok = cJSON_IsString(id) && cJSON_IsArray(messages);
     if (ok) {
         cJSON* data = cJSON_CreateObject();
         cJSON_AddStringToObject(data, "title", (title && cJSON_IsString(title)) ? title->valuestring : id->valuestring);
         cJSON_AddItemReferenceToObject(data, "messages", messages);
         char* str = cJSON_PrintUnformatted(data);
-        ok = storage::chat_save(id->valuestring, str);
+        ok = str && storage::chat_save(id->valuestring, str);
         free(str);
         cJSON_Delete(data);
     }
@@ -570,7 +539,7 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
     for (const auto& p : profiles) {
         if (p.id == active_id) { profile = p; found = true; break; }
     }
-    if (!found && !profiles.empty()) { profile = profiles[0]; active_id = profile.id; }
+    if (!found && !profiles.empty()) profile = profiles[0];
     if (!found && profiles.empty()) {
         cJSON_Delete(root);
         return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "AI not configured");
@@ -587,6 +556,10 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
     cJSON_AddBoolToObject(body, "stream", true);
     char* post_data = cJSON_PrintUnformatted(body);
     cJSON_Delete(body);
+    if (!post_data) {
+        cJSON_Delete(root);
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "JSON encode failed");
+    }
 
     int post_len = strlen(post_data);
     std::string auth_header = "Bearer " + profile.api_key;
@@ -597,6 +570,7 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
     client_cfg.timeout_ms = 60000;
     client_cfg.buffer_size = 2048;
     client_cfg.buffer_size_tx = 4096;
+    client_cfg.crt_bundle_attach = esp_crt_bundle_attach;
 
     esp_http_client_handle_t client = esp_http_client_init(&client_cfg);
     if (!client) {
@@ -642,6 +616,7 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
     while ((read_len = esp_http_client_read(client, buffer, sizeof(buffer) - 1)) > 0) {
         buffer[read_len] = '\0';
         line_buffer += buffer;
+        if (line_buffer.size() > 8192) line_buffer.clear();
 
         size_t pos;
         while ((pos = line_buffer.find('\n')) != std::string::npos) {
@@ -665,8 +640,17 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
                         if (delta) {
                             cJSON* content = cJSON_GetObjectItem(delta, "content");
                             if (content && cJSON_IsString(content) && content->valuestring) {
-                                std::string sse = "data: " + std::string(content->valuestring) + "\n\n";
-                                httpd_resp_sendstr_chunk(req, sse.c_str());
+                                cJSON* out = cJSON_CreateObject();
+                                if (out) {
+                                    cJSON_AddStringToObject(out, "t", content->valuestring);
+                                    char* out_str = cJSON_PrintUnformatted(out);
+                                    cJSON_Delete(out);
+                                    if (out_str) {
+                                        std::string sse = "data: " + std::string(out_str) + "\n\n";
+                                        httpd_resp_sendstr_chunk(req, sse.c_str());
+                                        free(out_str);
+                                    }
+                                }
                             }
                         }
                     }
@@ -689,14 +673,10 @@ static const httpd_uri_t routes[] = {
     { "/style.css", HTTP_GET, handler_css, nullptr },
     { "/app.js", HTTP_GET, handler_js, nullptr },
     { "/api/status", HTTP_GET, api_status, nullptr },
-    { "/api/lang/get", HTTP_GET, api_lang_get, nullptr },
     { "/api/lang/set", HTTP_POST, api_lang_set, nullptr },
-    { "/api/ai", HTTP_GET, api_ai_get, nullptr },
-    { "/api/ai", HTTP_POST, api_ai_set, nullptr },
     { "/api/ai/profiles", HTTP_GET, api_ai_profiles_get, nullptr },
     { "/api/ai/profiles", HTTP_POST, api_ai_profiles_set, nullptr },
     { "/api/ai/profiles/delete", HTTP_POST, api_ai_profiles_delete, nullptr },
-    { "/api/ai/active", HTTP_GET, api_ai_active_get, nullptr },
     { "/api/ai/active", HTTP_POST, api_ai_active_set, nullptr },
     { "/api/log_level", HTTP_GET, api_log_level_get, nullptr },
     { "/api/log_level", HTTP_POST, api_log_level_set, nullptr },

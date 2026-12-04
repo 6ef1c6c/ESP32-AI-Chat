@@ -12,12 +12,11 @@ idf_component_register(
         esp_wifi
         esp_http_server
         esp_http_client
+        mbedtls
         esp_netif
         lwip
         littlefs
         led_strip
-        driver
-        esp_driver_gpio
         esp_driver_tsens
     EMBED_FILES
         "../web_ui/index.html"

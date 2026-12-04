@@ -5,6 +5,8 @@
 #include "esp_littlefs.h"
 #include "cJSON.h"
 #include <cstring>
+#include <cctype>
+#include <cstdio>
 #include <dirent.h>
 #include <algorithm>
 
@@ -42,7 +44,7 @@ bool init() {
 
     size_t total = 0, used = 0;
     if (esp_littlefs_info("littlefs", &total, &used) == ESP_OK) {
-        ESP_LOGI(TAG, "LittleFS: total=%d, used=%d", total, used);
+        ESP_LOGI(TAG, "LittleFS: total=%u, used=%u", (unsigned)total, (unsigned)used);
     }
     return true;
 }
@@ -83,6 +85,7 @@ static std::string nvs_load_str(const char* key) {
 
 static bool save_json(const char* key, cJSON* obj) {
     char* str = cJSON_PrintUnformatted(obj);
+    if (!str) return false;
     bool ok = nvs_save_str(key, str);
     free(str);
     return ok;
@@ -117,7 +120,9 @@ std::vector<WiFiCredential> load_wifi_creds() {
         cJSON* obj = cJSON_GetArrayItem(arr, i);
         cJSON* ssid = cJSON_GetObjectItem(obj, "ssid");
         cJSON* pass = cJSON_GetObjectItem(obj, "password");
-        if (ssid && pass) result.push_back({ssid->valuestring, pass->valuestring});
+        if (cJSON_IsString(ssid) && cJSON_IsString(pass) && ssid->valuestring[0]) {
+            result.push_back({ssid->valuestring, pass->valuestring});
+        }
     }
     cJSON_Delete(arr);
     return result;
@@ -153,8 +158,8 @@ APConfig load_ap_config() {
     if (obj) {
         cJSON* ssid = cJSON_GetObjectItem(obj, "ssid");
         cJSON* pass = cJSON_GetObjectItem(obj, "password");
-        if (ssid) cfg.ssid = ssid->valuestring;
-        if (pass) cfg.password = pass->valuestring;
+        if (cJSON_IsString(ssid)) cfg.ssid = ssid->valuestring;
+        if (cJSON_IsString(pass)) cfg.password = pass->valuestring;
         cJSON_Delete(obj);
     }
     return cfg;
@@ -169,17 +174,6 @@ std::string load_language() {
     return lang.empty() ? "zh" : lang;
 }
 
-bool save_ai_config(const AIConfig& cfg) {
-    cJSON* obj = cJSON_CreateObject();
-    cJSON_AddStringToObject(obj, "api_url", cfg.api_url.c_str());
-    cJSON_AddStringToObject(obj, "api_key", cfg.api_key.c_str());
-    cJSON_AddStringToObject(obj, "model", cfg.model.c_str());
-    cJSON_AddStringToObject(obj, "personality", cfg.personality.c_str());
-    bool ok = save_json(KEY_AI_CONFIG, obj);
-    cJSON_Delete(obj);
-    return ok;
-}
-
 AIConfig load_ai_config() {
     AIConfig cfg;
     cJSON* obj = load_json(KEY_AI_CONFIG);
@@ -188,10 +182,10 @@ AIConfig load_ai_config() {
         cJSON* key = cJSON_GetObjectItem(obj, "api_key");
         cJSON* model = cJSON_GetObjectItem(obj, "model");
         cJSON* per = cJSON_GetObjectItem(obj, "personality");
-        if (url) cfg.api_url = url->valuestring;
-        if (key) cfg.api_key = key->valuestring;
-        if (model) cfg.model = model->valuestring;
-        if (per) cfg.personality = per->valuestring;
+        if (cJSON_IsString(url)) cfg.api_url = url->valuestring;
+        if (cJSON_IsString(key)) cfg.api_key = key->valuestring;
+        if (cJSON_IsString(model)) cfg.model = model->valuestring;
+        if (cJSON_IsString(per)) cfg.personality = per->valuestring;
         cJSON_Delete(obj);
     }
     return cfg;
@@ -243,12 +237,12 @@ std::vector<AIProfile> load_ai_profiles() {
         cJSON* key = cJSON_GetObjectItem(obj, "api_key");
         cJSON* model = cJSON_GetObjectItem(obj, "model");
         cJSON* per = cJSON_GetObjectItem(obj, "personality");
-        if (id) p.id = id->valuestring;
-        if (name) p.name = name->valuestring;
-        if (url) p.api_url = url->valuestring;
-        if (key) p.api_key = key->valuestring;
-        if (model) p.model = model->valuestring;
-        if (per) p.personality = per->valuestring;
+        if (cJSON_IsString(id)) p.id = id->valuestring;
+        if (cJSON_IsString(name)) p.name = name->valuestring;
+        if (cJSON_IsString(url)) p.api_url = url->valuestring;
+        if (cJSON_IsString(key)) p.api_key = key->valuestring;
+        if (cJSON_IsString(model)) p.model = model->valuestring;
+        if (cJSON_IsString(per)) p.personality = per->valuestring;
         result.push_back(p);
     }
     cJSON_Delete(arr);
@@ -303,7 +297,17 @@ RGBConfig load_rgb_config() {
         if (pin && cJSON_IsNumber(pin)) cfg.pin = pin->valueint;
         cJSON_Delete(obj);
     }
+    if (cfg.mode < 0 || cfg.mode > 4) cfg.mode = 0;
+    if (cfg.pin < 0 || cfg.pin > 48) cfg.pin = 8;
     return cfg;
+}
+
+static bool valid_chat_id(const std::string& chat_id) {
+    if (chat_id.empty() || chat_id.size() > 64) return false;
+    for (char c : chat_id) {
+        if (!std::isalnum((unsigned char)c) && c != '-' && c != '_') return false;
+    }
+    return true;
 }
 
 static std::string chat_path(const std::string& chat_id) {
@@ -311,23 +315,37 @@ static std::string chat_path(const std::string& chat_id) {
 }
 
 bool chat_save(const std::string& chat_id, const std::string& json_data) {
-    FILE* f = fopen(chat_path(chat_id).c_str(), "w");
+    if (!valid_chat_id(chat_id)) return false;
+    std::string path = chat_path(chat_id);
+    std::string tmp = path + ".tmp";
+    FILE* f = fopen(tmp.c_str(), "w");
     if (!f) return false;
-    fwrite(json_data.c_str(), 1, json_data.length(), f);
-    fclose(f);
+    bool ok = fwrite(json_data.data(), 1, json_data.size(), f) == json_data.size();
+    if (fclose(f) != 0) ok = false;
+    if (!ok || rename(tmp.c_str(), path.c_str()) != 0) {
+        remove(tmp.c_str());
+        return false;
+    }
     return true;
 }
 
 std::string chat_load(const std::string& chat_id) {
+    if (!valid_chat_id(chat_id)) return "[]";
     FILE* f = fopen(chat_path(chat_id).c_str(), "r");
     if (!f) return "[]";
+
     fseek(f, 0, SEEK_END);
     long size = ftell(f);
     fseek(f, 0, SEEK_SET);
-    std::string data;
-    data.resize(size);
-    fread(&data[0], 1, size, f);
+    if (size <= 0) {
+        fclose(f);
+        return "[]";
+    }
+
+    std::string data((size_t)size, '\0');
+    size_t read = fread(data.data(), 1, data.size(), f);
     fclose(f);
+    data.resize(read);
     return data.empty() ? "[]" : data;
 }
 
@@ -339,8 +357,8 @@ std::vector<ChatInfo> chat_list() {
     struct dirent* entry;
     while ((entry = readdir(dir)) != nullptr) {
         std::string name = entry->d_name;
-        if (name.find("chat_") == 0 && name.find(".json") != std::string::npos) {
-            std::string id = name.substr(5, name.length() - 10);
+        if (name.rfind("chat_", 0) == 0 && name.size() > 10 && name.compare(name.size() - 5, 5, ".json") == 0) {
+            std::string id = name.substr(5, name.size() - 10);
             std::string title = "Chat " + id;
             std::string data = chat_load(id);
             cJSON* root = cJSON_Parse(data.c_str());
@@ -359,19 +377,27 @@ std::vector<ChatInfo> chat_list() {
 }
 
 bool chat_delete(const std::string& chat_id) {
-    return remove(chat_path(chat_id).c_str()) == 0;
+    if (!valid_chat_id(chat_id)) return false;
+    std::string path = chat_path(chat_id);
+    remove((path + ".tmp").c_str());
+    return remove(path.c_str()) == 0;
 }
 
 bool factory_reset() {
-    esp_vfs_littlefs_unregister("littlefs");
-    esp_err_t ret = esp_littlefs_format("littlefs");
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "LittleFS format failed: %s", esp_err_to_name(ret));
-        return false;
-    }
-    ret = nvs_flash_erase();
+    esp_err_t ret = nvs_flash_erase();
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "NVS erase failed: %s", esp_err_to_name(ret));
+        return false;
+    }
+
+    esp_vfs_littlefs_unregister("littlefs");
+    ret = esp_littlefs_format("littlefs");
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "LittleFS format failed: %s", esp_err_to_name(ret));
+        esp_vfs_littlefs_conf_t conf = {};
+        conf.base_path = "/littlefs";
+        conf.partition_label = "littlefs";
+        esp_vfs_littlefs_register(&conf);
         return false;
     }
     return true;

@@ -1,5 +1,3 @@
-/* ========== ESP32-C6 AI Web UI Controller ========== */
-
 (function () {
     'use strict';
 
@@ -10,24 +8,22 @@
             'chat.sidebar_title': '会话', 'chat.input_placeholder': '输入消息...',
             'chat.new_title': '聊天', 'chat.welcome': '你好，我是 ESP32-C6 AI 助手。',
             'chat.rename_title': '重命名会话', 'chat.rename_placeholder': '输入新名称', 'logs.chat_renamed': '会话已重命名',
-            'logs.boot': 'System boot complete', 'logs.ui_loaded': 'Web UI loaded',
-            'logs.send_msg': 'Message sent', 'logs.new_chat': 'New chat created', 'logs.chat_deleted': 'Chat deleted',
-            'logs.delete_confirm': 'Delete this chat?',
-            'logs.wifi_saved': 'WiFi saved', 'logs.wifi_deleted': 'WiFi deleted',
-            'logs.connecting_wifi': 'Connecting to WiFi', 'logs.connect_started': 'Connection started', 'logs.connect_failed': 'Connection failed',
-            'logs.ap_saved': 'AP settings saved', 'logs.ap_save_failed': 'Failed to save AP settings',
-            'logs.lang_switched': 'Language switched', 'logs.ai_saved': 'AI config saved', 'logs.ai_save_failed': 'Failed to save AI config',
-            'logs.log_level_saved': 'Log level switched', 'logs.log_level_failed': 'Failed to switch log level',
-            'logs.rgb_saved': 'RGB settings saved', 'logs.rgb_save_failed': 'Failed to save RGB settings',
-            'logs.load_chat_list_failed': 'Failed to load chat list', 'logs.load_chat_failed': 'Failed to load chat history',
-            'logs.load_wifi_failed': 'Failed to load WiFi list', 'logs.save_wifi_failed': 'Failed to save WiFi',
-            'logs.status_failed': 'Failed to get status', 'logs.system_status_failed': 'Failed to get system status',
-            'logs.load_ai_failed': 'Failed to load AI config', 'logs.load_log_level_failed': 'Failed to load log level', 'logs.load_rgb_failed': 'Failed to load RGB settings',
+            'logs.boot': '系统启动完成', 'logs.ui_loaded': 'Web UI 已加载',
+            'logs.send_msg': '消息已发送', 'logs.new_chat': '新会话已创建', 'logs.chat_deleted': '会话已删除',
+            'logs.delete_confirm': '确定删除这个会话吗？',
+            'logs.wifi_saved': 'WiFi 已保存', 'logs.wifi_deleted': 'WiFi 已删除',
+            'logs.connecting_wifi': '正在连接 WiFi', 'logs.connect_started': '已开始连接', 'logs.connect_failed': '连接失败',
+            'logs.ap_saved': 'AP 设置已保存', 'logs.ap_save_failed': '保存 AP 设置失败',
+            'logs.lang_switched': '语言已切换', 'logs.ai_saved': 'AI 配置已保存', 'logs.ai_save_failed': '保存 AI 配置失败',
+            'logs.log_level_saved': '日志等级已切换', 'logs.log_level_failed': '切换日志等级失败',
+            'logs.rgb_saved': 'RGB 设置已保存', 'logs.rgb_save_failed': '保存 RGB 设置失败',
+            'logs.load_chat_list_failed': '加载会话列表失败', 'logs.load_chat_failed': '加载聊天记录失败',
+            'logs.load_wifi_failed': '加载 WiFi 列表失败', 'logs.save_wifi_failed': '保存 WiFi 失败',
+            'logs.status_failed': '获取状态失败', 'logs.system_status_failed': '获取系统状态失败',
+            'logs.load_ai_failed': '加载 AI 配置失败', 'logs.load_log_level_failed': '加载日志等级失败', 'logs.load_rgb_failed': '加载 RGB 设置失败',
             'settings.language.title': '语言 / Language',
-            'settings.status.title': '系统状态', 'settings.status.mem': '内存 占用', 'settings.status.flash': 'Flash 剩余', 'settings.status.temp': 'CPU 温度',
+            'settings.status.title': '系统状态', 'settings.status.mem': '内存占用', 'settings.status.flash': 'Flash 剩余', 'settings.status.temp': 'CPU 温度',
             'settings.rgb.title': 'RGB 灯', 'settings.rgb.red': '红', 'settings.rgb.green': '绿', 'settings.rgb.blue': '蓝', 'settings.rgb.gradient': '渐变', 'settings.rgb.off': '关闭', 'settings.rgb.pin': '数据引脚', 'settings.rgb.save_btn': '保存 RGB 设置',
-            'settings.network.title': '网络状态', 'settings.network.sta_status': 'STA 状态', 'settings.network.sta_ip': 'STA IP',
-            'settings.network.connected': '已连接', 'settings.network.disconnected': '未连接',
             'settings.ai.title': 'AI 配置', 'settings.ai.api_url': 'API 地址', 'settings.ai.api_url_placeholder': 'https://api.example.com/v1/chat/completions',
             'settings.ai.api_key': 'API Key', 'settings.ai.api_key_placeholder': '输入 API Key',
             'settings.ai.model': '模型', 'settings.ai.model_placeholder': '输入模型名称',
@@ -37,6 +33,7 @@
             'settings.ai.empty_profiles': '暂无模型配置', 'settings.ai.fill_all': '请填写名称、API 地址、API Key 和模型',
             'settings.ai.delete_confirm': '确定删除这个模型配置吗？',
             'chat.no_model': '没有可用的 AI 模型，请先在设置中添加模型。',
+            'chat.empty_reply': 'AI 未返回内容。', 'chat.request_failed': 'AI 请求失败，请检查 API 配置。',
             'settings.system.title': '系统', 'settings.system.reboot': '重启设备', 'settings.system.factory_reset': '恢复出厂设置',
             'logs.reboot': '设备重启中...', 'logs.factory_reset': '恢复出厂设置中...', 'logs.reboot_confirm': '确定要重启设备吗？', 'logs.factory_reset_confirm': '确定要恢复出厂设置吗？所有数据将被清除。',
             'settings.log.title': '日志等级', 'settings.log.off': '关闭', 'settings.log.error': 'Error', 'settings.log.info': 'Info', 'settings.log.debug': 'Debug',
@@ -49,8 +46,7 @@
             'about.version': '固件版本 v0.1.0',
             'about.desc': '基于 ESP32-C6 的轻量级 AI API 调用固件。通过 AP 热点提供 Web 交互界面，支持多 WiFi 自动连接与网络共享。',
             'about.chip': '芯片', 'about.ui': 'UI 风格', 'about.flash': 'Flash',
-            'wifi.connect': '连接', 'wifi.delete': '删除', 'wifi.delete_confirm': '确定删除 WiFi "{0}" 吗？',
-            'ai.reply': '消息已收到，AI 回复功能待接入后端。'
+            'wifi.connect': '连接', 'wifi.delete': '删除', 'wifi.delete_confirm': '确定删除 WiFi "{0}" 吗？'
         },
         en: {
             'nav.chat': 'Chat', 'nav.logs': 'Logs', 'nav.settings': 'Settings', 'nav.about': 'About',
@@ -74,8 +70,6 @@
             'settings.language.title': 'Language / 语言',
             'settings.status.title': 'System Status', 'settings.status.mem': 'Memory Usage', 'settings.status.flash': 'Flash Free', 'settings.status.temp': 'CPU Temp',
             'settings.rgb.title': 'RGB LED', 'settings.rgb.red': 'Red', 'settings.rgb.green': 'Green', 'settings.rgb.blue': 'Blue', 'settings.rgb.gradient': 'Gradient', 'settings.rgb.off': 'Off', 'settings.rgb.pin': 'Data Pin', 'settings.rgb.save_btn': 'Save RGB Settings',
-            'settings.network.title': 'Network Status', 'settings.network.sta_status': 'STA Status', 'settings.network.sta_ip': 'STA IP',
-            'settings.network.connected': 'Connected', 'settings.network.disconnected': 'Disconnected',
             'settings.ai.title': 'AI Config', 'settings.ai.api_url': 'API URL', 'settings.ai.api_url_placeholder': 'https://api.example.com/v1/chat/completions',
             'settings.ai.api_key': 'API Key', 'settings.ai.api_key_placeholder': 'Enter API Key',
             'settings.ai.model': 'Model', 'settings.ai.model_placeholder': 'Enter model name',
@@ -85,6 +79,7 @@
             'settings.ai.empty_profiles': 'No models configured', 'settings.ai.fill_all': 'Please fill name, API URL, API Key and model',
             'settings.ai.delete_confirm': 'Delete this model config?',
             'chat.no_model': 'No AI model available. Please add one in settings.',
+            'chat.empty_reply': 'AI returned an empty response.', 'chat.request_failed': 'AI request failed. Check the API configuration.',
             'settings.system.title': 'System', 'settings.system.reboot': 'Reboot Device', 'settings.system.factory_reset': 'Factory Reset',
             'logs.reboot': 'Rebooting...', 'logs.factory_reset': 'Factory resetting...', 'logs.reboot_confirm': 'Reboot device?', 'logs.factory_reset_confirm': 'Factory reset? All data will be lost.',
             'settings.log.title': 'Log Level', 'settings.log.off': 'Off', 'settings.log.error': 'Error', 'settings.log.info': 'Info', 'settings.log.debug': 'Debug',
@@ -97,8 +92,7 @@
             'about.version': 'Firmware v0.1.0',
             'about.desc': 'A lightweight AI API calling firmware based on ESP32-C6. Provides a Web UI via AP hotspot, supporting multi-WiFi auto-connection and network sharing.',
             'about.chip': 'Chip', 'about.ui': 'UI Style', 'about.flash': 'Flash',
-            'wifi.connect': 'Connect', 'wifi.delete': 'Delete', 'wifi.delete_confirm': 'Delete WiFi "{0}"?',
-            'ai.reply': 'Message received, AI reply feature will connect to backend later.'
+            'wifi.connect': 'Connect', 'wifi.delete': 'Delete', 'wifi.delete_confirm': 'Delete WiFi "{0}"?'
         }
     };
 
@@ -115,6 +109,9 @@
         document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.getAttribute('data-i18n')));
         document.querySelectorAll('[data-i18n-placeholder]').forEach(el => el.placeholder = t(el.getAttribute('data-i18n-placeholder')));
         document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === currentLang));
+    }
+
+    function refreshLocalizedLists() {
         renderChatList();
         loadWifiList();
         updateNetworkStatus();
@@ -124,6 +121,7 @@
         if (lang !== 'zh' && lang !== 'en') return;
         currentLang = lang;
         applyLanguage();
+        refreshLocalizedLists();
         try {
             await apiPost('/api/lang/set', { language: lang });
             addLog(t('logs.lang_switched') + ': ' + lang);
@@ -186,10 +184,11 @@
     }
 
     function generateId() {
-        return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     }
 
     function formatBytes(bytes) {
+        if (typeof bytes !== 'number' || !isFinite(bytes)) return '-';
         if (bytes < 1024) return bytes + ' B';
         if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
         return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
@@ -202,6 +201,7 @@
         item.className = `log-item ${type}`;
         item.innerHTML = `<span class="log-time">${getTimeString()}</span><span class="log-text">${escapeHtml(text)}</span>`;
         logList.appendChild(item);
+        while (logList.children.length > 200) logList.removeChild(logList.firstChild);
         logList.scrollTop = logList.scrollHeight;
     }
 
@@ -266,16 +266,19 @@
 
     async function saveCurrentChat() {
         if (!currentChatId) return;
-        await apiPost('/api/chat/save', { id: currentChatId, title: chats[currentChatId].title, messages: chats[currentChatId].messages });
+        try {
+            await apiPost('/api/chat/save', { id: currentChatId, title: chats[currentChatId].title, messages: chats[currentChatId].messages });
+        } catch (e) {
+            addLog(t('logs.load_chat_failed'), 'error');
+        }
     }
 
-    function createChat() {
+    async function createChat() {
         const id = generateId();
         const title = `${t('chat.new_title')} ${Object.keys(chats).length + 1}`;
         chats[id] = { title, messages: [{ text: t('chat.welcome'), sender: 'bot', time: getTimeString() }] };
-        loadChat(id);
-        renderChatList();
-        saveCurrentChat();
+        await loadChat(id);
+        await saveCurrentChat();
         closeDrawer();
         addLog(t('logs.new_chat') + ': ' + title);
     }
@@ -307,10 +310,15 @@
             if (currentChatId === id) {
                 const ids = Object.keys(chats);
                 currentChatId = ids.length > 0 ? ids[0] : null;
+                if (currentChatId) await loadChat(currentChatId);
+                else {
+                    updateChatTitle();
+                    renderChatList();
+                    renderMessages();
+                }
+            } else {
+                renderChatList();
             }
-            updateChatTitle();
-            renderChatList();
-            renderMessages();
             addLog(t('logs.chat_deleted'));
         }
     }
@@ -321,9 +329,19 @@
         const trimmed = newName.trim();
         if (!trimmed) return;
         chats[id].title = trimmed;
-        if (currentChatId === id) updateChatTitle();
+        if (currentChatId === id) {
+            updateChatTitle();
+            await saveCurrentChat();
+        } else {
+            try {
+                const data = await apiGet(`/api/chat/get?id=${encodeURIComponent(id)}`);
+                const messages = Array.isArray(data) ? data : (data.messages || []);
+                await apiPost('/api/chat/save', { id, title: trimmed, messages });
+            } catch (e) {
+                addLog(t('logs.load_chat_failed'), 'error');
+            }
+        }
         renderChatList();
-        if (currentChatId === id) await saveCurrentChat();
         addLog(t('logs.chat_renamed') + ': ' + trimmed);
     }
 
@@ -331,7 +349,7 @@
         try {
             const list = await apiGet('/api/chat/list');
             chats = {};
-            list.forEach(c => { chats[c.id] = { title: c.title || `${t('chat.new_title')} ${c.id.substr(0, 4)}`, messages: [] }; });
+            list.forEach(c => { chats[c.id] = { title: c.title || `${t('chat.new_title')} ${c.id.slice(0, 4)}`, messages: [] }; });
             if (!currentChatId || !chats[currentChatId]) {
                 const ids = Object.keys(chats);
                 currentChatId = ids.length > 0 ? ids[0] : null;
@@ -371,9 +389,10 @@
     }
 
     async function sendChat() {
+        if (chatSend.disabled) return;
         const text = chatInput.value.trim();
         if (!text) return;
-        if (!currentChatId) createChat();
+        if (!currentChatId) await createChat();
         if (!currentChatId) return;
         addMessageToDOM(text, 'user');
         chatInput.value = '';
@@ -412,21 +431,25 @@
                         if (!line.startsWith('data: ')) continue;
                         const data = line.slice(6);
                         if (data === '[DONE]') continue;
-                        fullReply += data;
+                        try {
+                            fullReply += JSON.parse(data).t || '';
+                        } catch (e) {
+                            fullReply += data;
+                        }
                         updateStreamingMessage(bubble, fullReply);
                     }
                 }
             }
 
             bubble.parentElement.classList.remove('streaming');
-            const reply = fullReply || t('ai.reply');
+            const reply = fullReply || t('chat.empty_reply');
             bubble.textContent = reply;
             chats[currentChatId].messages.push({ text: reply, sender: 'bot', time: getTimeString() });
             await saveCurrentChat();
         } catch (e) {
             bubble.parentElement.classList.remove('streaming');
-            bubble.textContent = t('ai.reply');
-            chats[currentChatId].messages.push({ text: t('ai.reply'), sender: 'bot', time: getTimeString() });
+            bubble.textContent = t('chat.request_failed');
+            chats[currentChatId].messages.push({ text: t('chat.request_failed'), sender: 'bot', time: getTimeString() });
             await saveCurrentChat();
             addLog('AI stream failed', 'error');
         } finally {
@@ -550,6 +573,7 @@
         await loadConfig('/api/ai/profiles', data => {
             aiProfiles = data.profiles || [];
             aiActiveId = data.active || (aiProfiles[0]?.id || '');
+            if (!aiProfiles.some(p => p.id === aiActiveId)) aiActiveId = aiProfiles[0]?.id || '';
             renderAiProfiles();
             updateModelSelect();
         }, 'logs.load_ai_failed');
@@ -695,8 +719,16 @@
         else if (celsius >= 60) bar.classList.add('warning');
     }
 
+    function updateFreeBar(bar, percent) {
+        if (!bar || typeof percent !== 'number') return;
+        bar.style.width = Math.min(100, Math.max(0, percent)) + '%';
+        bar.classList.remove('warning', 'danger');
+        if (percent <= 10) bar.classList.add('danger');
+        else if (percent <= 30) bar.classList.add('warning');
+    }
+
     function fmtPercent(v) {
-        return (typeof v === 'number' ? v.toFixed(1) : '-') + '%';
+        return typeof v === 'number' ? v.toFixed(1) + '%' : '-';
     }
 
     function fmtTemp(v) {
@@ -714,8 +746,9 @@
             updateProgressBar(metricMemBar, status.mem.percent);
 
             const flashFree = (status.flash.total && typeof status.flash.used === 'number') ? (status.flash.total - status.flash.used) : null;
-            metricFlashValue.textContent = fmtPercent(status.flash.percent) + ' (' + formatBytes(flashFree) + ' / ' + formatBytes(status.flash.total) + ')';
-            updateProgressBar(metricFlashBar, status.flash.percent);
+            const flashFreePercent = (typeof flashFree === 'number' && status.flash.total) ? (flashFree * 100 / status.flash.total) : null;
+            metricFlashValue.textContent = fmtPercent(flashFreePercent) + ' (' + formatBytes(flashFree) + ' / ' + formatBytes(status.flash.total) + ')';
+            updateFreeBar(metricFlashBar, flashFreePercent);
         } catch (e) {
             addLog(t('logs.system_status_failed'), 'error');
         }
@@ -730,6 +763,7 @@
     const headerStatus = document.getElementById('header-status');
 
     let lastStatus = {};
+    let apLoaded = false;
 
     function updateNetworkStatus() {
         headerStatus.textContent = lastStatus.sta_connected ? t('header.online') : t('header.ap_mode');
@@ -739,10 +773,19 @@
     async function loadStatus() {
         try {
             lastStatus = await apiGet('/api/status');
-            if (lastStatus.language && (lastStatus.language === 'zh' || lastStatus.language === 'en')) currentLang = lastStatus.language;
-            apSsid.value = lastStatus.ap?.ssid || '';
-            apPassword.value = lastStatus.ap?.password || '';
-            applyLanguage();
+            const lang = lastStatus.language;
+            if ((lang === 'zh' || lang === 'en') && lang !== currentLang) {
+                currentLang = lang;
+                applyLanguage();
+                refreshLocalizedLists();
+            } else {
+                updateNetworkStatus();
+            }
+            if (!apLoaded) {
+                apSsid.value = lastStatus.ap?.ssid || '';
+                apPassword.value = lastStatus.ap?.password || '';
+                apLoaded = true;
+            }
         } catch (e) {
             addLog(t('logs.status_failed'), 'error');
         }
@@ -786,8 +829,8 @@
     document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => setLanguage(btn.dataset.lang)));
 
     async function init() {
-        addLog(t('logs.ui_loaded'));
         await loadStatus();
+        addLog(t('logs.ui_loaded'));
         await loadSystemStatus();
         await loadAiProfiles();
         await loadLogLevel();

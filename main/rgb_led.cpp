@@ -10,7 +10,7 @@ static led_strip_handle_t s_strip = nullptr;
 static rgb::RGBConfig s_config = {};
 static int s_current_pin = -1;
 static TaskHandle_t s_task = nullptr;
-static bool s_running = false;
+static volatile bool s_running = false;
 
 static void update_led(uint8_t r, uint8_t g, uint8_t b) {
     if (!s_strip) return;
@@ -52,7 +52,7 @@ static void rgb_task(void* arg) {
         }
         vTaskDelay(pdMS_TO_TICKS(50));
     }
-    update_led(0, 0, 0);
+    s_task = nullptr;
     vTaskDelete(nullptr);
 }
 
@@ -87,13 +87,26 @@ static bool create_strip(int pin) {
     return true;
 }
 
-static void restart_task() {
-    if (s_task) {
-        s_running = false;
-        vTaskDelay(pdMS_TO_TICKS(100));
+static void stop_task() {
+    if (!s_task) return;
+    s_running = false;
+    for (int i = 0; i < 20 && s_task; ++i) {
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
+    if (s_task) {
+        vTaskDelete(s_task);
+        s_task = nullptr;
+    }
+}
+
+static void start_task() {
     s_running = true;
     xTaskCreate(rgb_task, "rgb_task", 2048, nullptr, 5, &s_task);
+}
+
+static void restart_task() {
+    stop_task();
+    start_task();
 }
 
 namespace rgb {
@@ -109,24 +122,14 @@ bool init(const RGBConfig& cfg) {
 void set_config(const RGBConfig& cfg) {
     s_config = cfg;
     if (cfg.pin != s_current_pin) {
+        stop_task();
         create_strip(cfg.pin);
-        restart_task();
+        start_task();
     }
 }
 
 RGBConfig get_config() {
     return s_config;
-}
-
-void stop() {
-    s_running = false;
-    vTaskDelay(pdMS_TO_TICKS(100));
-    if (s_strip) {
-        update_led(0, 0, 0);
-        led_strip_del(s_strip);
-        s_strip = nullptr;
-        s_current_pin = -1;
-    }
 }
 
 }

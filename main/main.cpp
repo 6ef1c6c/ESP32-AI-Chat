@@ -38,7 +38,9 @@ extern "C" void app_main(void) {
     monitor::init();
 
     auto rgb_cfg = storage::load_rgb_config();
-    rgb::init({static_cast<rgb::Mode>(rgb_cfg.mode), rgb_cfg.pin});
+    if (!rgb::init({static_cast<rgb::Mode>(rgb_cfg.mode), rgb_cfg.pin})) {
+        ESP_LOGW(TAG, "RGB init failed");
+    }
 
     auto apcfg = storage::load_ap_config();
     if (apcfg.ssid.empty()) {
@@ -53,7 +55,10 @@ extern "C" void app_main(void) {
     }
 
     wifi::register_callbacks(on_wifi_status);
-    wifi::start_ap(apcfg);
+    if (!wifi::start_ap(apcfg)) {
+        ESP_LOGE(TAG, "AP start failed");
+        return;
+    }
 
     vTaskDelay(pdMS_TO_TICKS(1000));
     wifi::scan_and_connect_saved();
@@ -65,10 +70,15 @@ extern "C" void app_main(void) {
 
     ESP_LOGI(TAG, "System ready");
 
+    bool last_connected = false;
     while (true) {
         vTaskDelay(pdMS_TO_TICKS(5000));
-        ESP_LOGI(TAG, "STA connected: %s, IP: %s",
-                 wifi::is_sta_connected() ? "yes" : "no",
-                 wifi::get_sta_ip().c_str());
+        bool connected = wifi::is_sta_connected();
+        if (connected != last_connected) {
+            last_connected = connected;
+            ESP_LOGI(TAG, "STA connected: %s, IP: %s",
+                     connected ? "yes" : "no",
+                     wifi::get_sta_ip().c_str());
+        }
     }
 }
