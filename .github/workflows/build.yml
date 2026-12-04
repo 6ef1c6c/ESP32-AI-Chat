@@ -1,0 +1,96 @@
+name: Build firmware
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build with ESP-IDF
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v6.1.1
+          target: esp32c6
+          command: idf.py build
+
+      - name: Package firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p firmware
+
+          cp build/bootloader/bootloader.bin firmware/
+          cp build/partition_table/partition-table.bin firmware/
+          cp build/esp32_c6_ai.bin firmware/
+
+          python3 -m pip install --user --quiet esptool==5.6.0
+          python3 -m esptool --chip esp32c6 merge-bin \
+            -o firmware/esp32_c6_ai_full.bin \
+            --flash-mode qio \
+            --flash-freq 80m \
+            --flash-size 16MB \
+            0x0 build/bootloader/bootloader.bin \
+            0x8000 build/partition_table/partition-table.bin \
+            0x100000 build/esp32_c6_ai.bin
+
+          {
+            echo "commit=$GITHUB_SHA"
+            echo "idf=v6.1.1"
+            echo "target=esp32c6"
+            echo "run=$GITHUB_RUN_NUMBER"
+          } > firmware/version.txt
+
+          cat > firmware/README.txt <<'EOF'
+          ESP32-C6 AI Chat firmware
+
+          Files:
+            esp32_c6_ai_full.bin        Merged image, flash at 0x0
+            bootloader.bin              Bootloader, flash at 0x0
+            partition-table.bin         Partition table, flash at 0x8000
+            esp32_c6_ai.bin             Application, flash at 0x100000
+            flash.sh                    Flash script for Linux/macOS
+
+          Requirements:
+            pip install esptool
+
+          Flash:
+            Linux/macOS:  bash flash.sh /dev/ttyACM0
+            Windows:      python -m esptool --chip esp32c6 -p COMx -b 460800 write-flash ^
+                            0x0 bootloader.bin ^
+                            0x8000 partition-table.bin ^
+                            0x100000 esp32_c6_ai.bin
+
+          Or flash the merged image:
+            python -m esptool --chip esp32c6 -p COMx -b 460800 write-flash 0x0 esp32_c6_ai_full.bin
+          EOF
+
+          cat > firmware/flash.sh <<'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          PORT="${1:-/dev/ttyACM0}"
+          cd "$(dirname "$0")"
+          python3 -m esptool --chip esp32c6 -p "$PORT" -b 460800 write-flash \
+            0x0 bootloader.bin \
+            0x8000 partition-table.bin \
+            0x100000 esp32_c6_ai.bin
+          EOF
+
+          chmod +x firmware/flash.sh
+          (cd firmware && sha256sum *.bin > SHA256SUMS)
+          ls -lh firmware
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-c6-ai-firmware-${{ github.run_number }}
+          path: firmware/
+          if-no-files-found: error
