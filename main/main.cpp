@@ -38,7 +38,9 @@ extern "C" void app_main(void) {
     monitor::init();
 
     auto rgb_cfg = storage::load_rgb_config();
-    rgb::init({static_cast<rgb::Mode>(rgb_cfg.mode), rgb_cfg.pin});
+    if (!rgb::init({static_cast<rgb::Mode>(rgb_cfg.mode), rgb_cfg.pin})) {
+        ESP_LOGW(TAG, "RGB init failed");
+    }
 
     auto apcfg = storage::load_ap_config();
     if (apcfg.ssid.empty()) {
@@ -53,7 +55,10 @@ extern "C" void app_main(void) {
     }
 
     wifi::register_callbacks(on_wifi_status);
-    wifi::start_ap(apcfg);
+    if (!wifi::start_ap(apcfg)) {
+        ESP_LOGE(TAG, "AP start failed");
+        return;
+    }
 
     vTaskDelay(pdMS_TO_TICKS(1000));
     wifi::scan_and_connect_saved();

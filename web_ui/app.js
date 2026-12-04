@@ -184,7 +184,7 @@
     }
 
     function generateId() {
-        return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     }
 
     function formatBytes(bytes) {
@@ -349,7 +349,7 @@
         try {
             const list = await apiGet('/api/chat/list');
             chats = {};
-            list.forEach(c => { chats[c.id] = { title: c.title || `${t('chat.new_title')} ${c.id.substr(0, 4)}`, messages: [] }; });
+            list.forEach(c => { chats[c.id] = { title: c.title || `${t('chat.new_title')} ${c.id.slice(0, 4)}`, messages: [] }; });
             if (!currentChatId || !chats[currentChatId]) {
                 const ids = Object.keys(chats);
                 currentChatId = ids.length > 0 ? ids[0] : null;
@@ -389,6 +389,7 @@
     }
 
     async function sendChat() {
+        if (chatSend.disabled) return;
         const text = chatInput.value.trim();
         if (!text) return;
         if (!currentChatId) await createChat();

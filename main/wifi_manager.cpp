@@ -119,7 +119,10 @@ bool start_ap(const storage::APConfig& cfg) {
     ap_config.ap.authmode = pass.length() < 8 ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
     ap_config.ap.max_connection = 4;
 
-    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &ap_config));
+    if (esp_wifi_set_config(WIFI_IF_AP, &ap_config) != ESP_OK) {
+        notify_status("AP config failed");
+        return false;
+    }
     notify_status("AP started: " + ssid);
     return true;
 }
@@ -134,8 +137,14 @@ bool connect_sta(const std::string& ssid, const std::string& password) {
     strncpy((char*)sta_config.sta.password, password.c_str(), sizeof(sta_config.sta.password) - 1);
     sta_config.sta.threshold.authmode = password.empty() ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
 
-    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &sta_config));
-    ESP_ERROR_CHECK(esp_wifi_connect());
+    if (esp_wifi_set_config(WIFI_IF_STA, &sta_config) != ESP_OK) {
+        notify_status("STA config failed: " + ssid);
+        return false;
+    }
+    if (esp_wifi_connect() != ESP_OK) {
+        notify_status("STA connect failed: " + ssid);
+        return false;
+    }
     notify_status("Connecting: " + ssid);
     return true;
 }

@@ -171,6 +171,7 @@ static esp_err_t api_ai_profiles_set(httpd_req_t* req) {
     int n = cJSON_GetArraySize(profiles_json);
     for (int i = 0; i < n; i++) {
         cJSON* obj = cJSON_GetArrayItem(profiles_json, i);
+        if (!cJSON_IsObject(obj)) continue;
         storage::AIProfile p;
         cJSON* id = cJSON_GetObjectItem(obj, "id");
         cJSON* name = cJSON_GetObjectItem(obj, "name");
@@ -184,6 +185,7 @@ static esp_err_t api_ai_profiles_set(httpd_req_t* req) {
         if (key && cJSON_IsString(key)) {
             std::string key_val = key->valuestring;
             if (key_val.find("******") != std::string::npos) {
+                key_val.clear();
                 for (const auto& e : existing) {
                     if (e.id == p.id) { key_val = e.api_key; break; }
                 }
@@ -233,9 +235,12 @@ static esp_err_t api_ai_active_set(httpd_req_t* req) {
     if (!root) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid JSON");
 
     cJSON* id = cJSON_GetObjectItem(root, "id");
-    bool ok = (id && cJSON_IsString(id));
+    bool ok = cJSON_IsString(id);
     if (ok) {
-        ok = storage::save_ai_active(id->valuestring);
+        auto profiles = storage::load_ai_profiles();
+        ok = std::any_of(profiles.begin(), profiles.end(),
+            [&](const storage::AIProfile& p) { return p.id == id->valuestring; });
+        if (ok) ok = storage::save_ai_active(id->valuestring);
         if (ok) log("AI active profile: " + std::string(id->valuestring));
     }
     cJSON_Delete(root);
@@ -361,7 +366,7 @@ static esp_err_t api_wifi_add(httpd_req_t* req) {
 
     cJSON* ssid = cJSON_GetObjectItem(root, "ssid");
     cJSON* password = cJSON_GetObjectItem(root, "password");
-    bool ok = (ssid && cJSON_IsString(ssid));
+    bool ok = cJSON_IsString(ssid) && strlen(ssid->valuestring) > 0;
     if (ok) {
         const char* pass = (password && cJSON_IsString(password)) ? password->valuestring : "";
         ok = storage::add_wifi_cred(ssid->valuestring, pass);
@@ -376,7 +381,7 @@ static esp_err_t api_wifi_delete(httpd_req_t* req) {
     if (!root) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid JSON");
 
     cJSON* ssid = cJSON_GetObjectItem(root, "ssid");
-    bool ok = (ssid && cJSON_IsString(ssid));
+    bool ok = cJSON_IsString(ssid) && strlen(ssid->valuestring) > 0;
     if (ok) {
         ok = storage::remove_wifi_cred(ssid->valuestring);
         if (ok) log("WiFi deleted: " + std::string(ssid->valuestring));
@@ -391,7 +396,7 @@ static esp_err_t api_wifi_connect(httpd_req_t* req) {
 
     cJSON* ssid = cJSON_GetObjectItem(root, "ssid");
     cJSON* password = cJSON_GetObjectItem(root, "password");
-    bool ok = (ssid && cJSON_IsString(ssid));
+    bool ok = cJSON_IsString(ssid) && strlen(ssid->valuestring) > 0;
     if (ok) {
         const char* pass = (password && cJSON_IsString(password)) ? password->valuestring : "";
         ok = wifi::connect_sta(ssid->valuestring, pass);
@@ -429,7 +434,7 @@ static esp_err_t api_ap_set(httpd_req_t* req) {
         ok = storage::save_ap_config(cfg);
         if (ok) {
             log("AP config saved: " + cfg.ssid);
-            wifi::start_ap(cfg);
+            ok = wifi::start_ap(cfg);
         }
     }
     cJSON_Delete(root);

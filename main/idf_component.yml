@@ -1,6 +1,6 @@
 dependencies:
   idf:
     version: '>=6.1.0'
-  espressif/led_strip: '*'
+  espressif/led_strip: '^3.1.1'
   espressif/cjson: '^1.7.19'
   joltwallet/littlefs: '^1.23.1'

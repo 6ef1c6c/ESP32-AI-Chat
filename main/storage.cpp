@@ -6,6 +6,7 @@
 #include "cJSON.h"
 #include <cstring>
 #include <cctype>
+#include <cstdio>
 #include <dirent.h>
 #include <algorithm>
 
@@ -383,15 +384,20 @@ bool chat_delete(const std::string& chat_id) {
 }
 
 bool factory_reset() {
-    esp_vfs_littlefs_unregister("littlefs");
-    esp_err_t ret = esp_littlefs_format("littlefs");
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "LittleFS format failed: %s", esp_err_to_name(ret));
-        return false;
-    }
-    ret = nvs_flash_erase();
+    esp_err_t ret = nvs_flash_erase();
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "NVS erase failed: %s", esp_err_to_name(ret));
+        return false;
+    }
+
+    esp_vfs_littlefs_unregister("littlefs");
+    ret = esp_littlefs_format("littlefs");
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "LittleFS format failed: %s", esp_err_to_name(ret));
+        esp_vfs_littlefs_conf_t conf = {};
+        conf.base_path = "/littlefs";
+        conf.partition_label = "littlefs";
+        esp_vfs_littlefs_register(&conf);
         return false;
     }
     return true;
