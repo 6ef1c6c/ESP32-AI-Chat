@@ -65,10 +65,15 @@ extern "C" void app_main(void) {
 
     ESP_LOGI(TAG, "System ready");
 
+    bool last_connected = false;
     while (true) {
         vTaskDelay(pdMS_TO_TICKS(5000));
-        ESP_LOGI(TAG, "STA connected: %s, IP: %s",
-                 wifi::is_sta_connected() ? "yes" : "no",
-                 wifi::get_sta_ip().c_str());
+        bool connected = wifi::is_sta_connected();
+        if (connected != last_connected) {
+            last_connected = connected;
+            ESP_LOGI(TAG, "STA connected: %s, IP: %s",
+                     connected ? "yes" : "no",
+                     wifi::get_sta_ip().c_str());
+        }
     }
 }

@@ -5,7 +5,6 @@
 #include "esp_event.h"
 #include "esp_netif.h"
 #include "esp_random.h"
-#include "nvs_flash.h"
 #include "ping/ping_sock.h"
 #include "lwip/inet.h"
 #include "lwip/ip_addr.h"
@@ -115,7 +114,7 @@ bool start_ap(const storage::APConfig& cfg) {
     std::string pass = cfg.password.empty() ? "ESP123456" : cfg.password;
     strncpy((char*)ap_config.ap.ssid, ssid.c_str(), sizeof(ap_config.ap.ssid) - 1);
     strncpy((char*)ap_config.ap.password, pass.c_str(), sizeof(ap_config.ap.password) - 1);
-    ap_config.ap.ssid_len = ssid.length();
+    ap_config.ap.ssid_len = std::min(ssid.size(), sizeof(ap_config.ap.ssid) - 1);
     ap_config.ap.channel = 6;
     ap_config.ap.authmode = pass.length() < 8 ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
     ap_config.ap.max_connection = 4;
@@ -331,7 +330,11 @@ static void run_ping(const char* host, bool is_baidu) {
         .on_ping_end = ping_end,
     };
 
-    esp_ping_new_session(&config, &cbs, &ctx->handle);
+    if (esp_ping_new_session(&config, &cbs, &ctx->handle) != ESP_OK) {
+        delete ctx;
+        notify_status(std::string(host) + " ping init failed");
+        return;
+    }
     esp_ping_start(ctx->handle);
 }
 

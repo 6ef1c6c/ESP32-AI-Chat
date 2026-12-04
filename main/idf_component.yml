@@ -1,7 +1,6 @@
-## IDF Component Manager Manifest File
 dependencies:
   idf:
-    version: '>=4.1.0'
+    version: '>=6.1.0'
   espressif/led_strip: '*'
   espressif/cjson: '^1.7.19'
   joltwallet/littlefs: '^1.23.1'

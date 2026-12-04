@@ -2,7 +2,6 @@
 
 #include <string>
 #include <vector>
-#include <cstdint>
 
 namespace storage {
 
@@ -52,7 +51,6 @@ struct ChatInfo {
 bool init();
 bool save_language(const std::string& lang);
 std::string load_language();
-bool save_ai_config(const AIConfig& cfg);
 AIConfig load_ai_config();
 bool save_ai_profiles(const std::vector<AIProfile>& profiles);
 std::vector<AIProfile> load_ai_profiles();

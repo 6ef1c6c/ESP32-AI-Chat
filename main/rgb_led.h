@@ -18,6 +18,5 @@ struct RGBConfig {
 bool init(const RGBConfig& cfg);
 void set_config(const RGBConfig& cfg);
 RGBConfig get_config();
-void stop();
 
 }
