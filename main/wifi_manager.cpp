@@ -333,13 +333,13 @@ std::string get_sta_ip() {
 }
 
 void apply_dns() {
-    esp_netif_dns_info_t dns_v6 = { .ip = ESP_IP6ADDR_INIT(0x24003200, 0, 0, 1) };
-    esp_netif_set_dns_info(s_sta_netif, ESP_NETIF_DNS_MAIN, &dns_v6);
-
     esp_netif_dns_info_t dns_v4 = { .ip = ESP_IP4ADDR_INIT(223, 5, 5, 5) };
-    esp_netif_set_dns_info(s_sta_netif, ESP_NETIF_DNS_BACKUP, &dns_v4);
+    esp_netif_set_dns_info(s_sta_netif, ESP_NETIF_DNS_MAIN, &dns_v4);
 
-    notify_status("DNS set: IPv6 2400:3200::1, IPv4 223.5.5.5");
+    esp_netif_dns_info_t dns_v6 = { .ip = ESP_IP6ADDR_INIT(0x24003200, 0, 0, 1) };
+    esp_netif_set_dns_info(s_sta_netif, ESP_NETIF_DNS_BACKUP, &dns_v6);
+
+    notify_status("DNS set: IPv4 223.5.5.5, IPv6 2400:3200::1");
 }
 
 void enable_nat() {
@@ -388,12 +388,21 @@ static void ping_end(esp_ping_handle_t hdl, void* args) {
     delete ctx;
 }
 
-static bool resolve_host_prefer_ipv6(const char* host, ip_addr_t* target) {
+static bool resolve_host_prefer_ipv4(const char* host, ip_addr_t* target) {
     struct addrinfo hints = {};
     struct addrinfo* res = nullptr;
-    hints.ai_family = AF_INET6;
+    hints.ai_family = AF_INET;
     hints.ai_socktype = SOCK_STREAM;
 
+    if (getaddrinfo(host, nullptr, &hints, &res) == 0 && res) {
+        struct sockaddr_in* sin = (struct sockaddr_in*)res->ai_addr;
+        inet_addr_to_ip4addr(&target->u_addr.ip4, &sin->sin_addr);
+        IP_SET_TYPE(target, IPADDR_TYPE_V4);
+        freeaddrinfo(res);
+        return true;
+    }
+
+    hints.ai_family = AF_INET6;
     if (getaddrinfo(host, nullptr, &hints, &res) == 0 && res) {
         struct sockaddr_in6* sin6 = (struct sockaddr_in6*)res->ai_addr;
         memcpy(target->u_addr.ip6.addr, &sin6->sin6_addr, sizeof(target->u_addr.ip6.addr));
@@ -402,26 +411,18 @@ static bool resolve_host_prefer_ipv6(const char* host, ip_addr_t* target) {
         freeaddrinfo(res);
         return true;
     }
-
-    hints.ai_family = AF_INET;
-    if (getaddrinfo(host, nullptr, &hints, &res) == 0 && res) {
-        struct sockaddr_in* sin = (struct sockaddr_in*)res->ai_addr;
-        inet_addr_to_ip4addr(&target->u_addr.ip4, &sin->sin_addr);
-        IP_SET_TYPE(target, IPADDR_TYPE_V4);
-        freeaddrinfo(res);
-        return true;
-    }
     return false;
 }
 
 static void run_ping(const char* host, bool is_baidu) {
     ip_addr_t target_addr;
-    if (!resolve_host_prefer_ipv6(host, &target_addr)) {
+    if (!resolve_host_prefer_ipv4(host, &target_addr)) {
         set_ping_status(is_baidu, 0);
         notify_status(std::string(host) + " resolve failed");
         return;
     }
 
+    ESP_LOGI(TAG, "Pinging %s (%s)", host, ipaddr_ntoa(&target_addr));
     PingCtx* ctx = new PingCtx{is_baidu, nullptr, false};
     esp_ping_config_t config = ESP_PING_DEFAULT_CONFIG();
     config.target_addr = target_addr;
