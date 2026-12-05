@@ -583,26 +583,51 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
 
     esp_http_client_set_header(client, "Content-Type", "application/json");
     esp_http_client_set_header(client, "Authorization", auth_header.c_str());
-    esp_http_client_set_post_field(client, post_data, post_len);
 
-    esp_err_t err = esp_http_client_open(client, -1);
+    esp_err_t err = esp_http_client_open(client, post_len);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "AI connection failed: %s", esp_err_to_name(err));
+        int tls_error = 0;
+        int tls_flags = 0;
+        esp_http_client_get_and_clear_last_tls_error(client, &tls_error, &tls_flags);
+        std::string msg = std::string("AI connection failed: ") + esp_err_to_name(err);
+        if (tls_error || tls_flags) {
+            msg += " (tls=" + std::to_string(tls_error) + ", flags=" + std::to_string(tls_flags) + ")";
+        }
+        ESP_LOGE(TAG, "%s", msg.c_str());
         free(post_data);
         cJSON_Delete(root);
         esp_http_client_cleanup(client);
-        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Failed to connect to AI");
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, msg.c_str());
+    }
+
+    int written = esp_http_client_write(client, post_data, post_len);
+    if (written != post_len) {
+        std::string msg = "AI request send failed: " + std::to_string(written) + "/" + std::to_string(post_len);
+        ESP_LOGE(TAG, "%s", msg.c_str());
+        free(post_data);
+        cJSON_Delete(root);
+        esp_http_client_close(client);
+        esp_http_client_cleanup(client);
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, msg.c_str());
     }
 
     esp_http_client_fetch_headers(client);
     int status = esp_http_client_get_status_code(client);
     if (status != 200) {
-        ESP_LOGE(TAG, "AI API returned %d", status);
+        char err_body[257] = {};
+        int err_len = esp_http_client_read(client, err_body, sizeof(err_body) - 1);
+        std::string msg = "AI API returned " + std::to_string(status);
+        if (err_len > 0) {
+            err_body[err_len] = '\0';
+            msg += ": ";
+            msg += err_body;
+        }
+        ESP_LOGE(TAG, "%s", msg.c_str());
         free(post_data);
         cJSON_Delete(root);
         esp_http_client_close(client);
         esp_http_client_cleanup(client);
-        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "AI API error");
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, msg.c_str());
     }
 
     httpd_resp_set_type(req, "text/event-stream");

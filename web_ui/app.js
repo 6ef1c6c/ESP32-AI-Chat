@@ -414,7 +414,11 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: currentChatId, messages: buildMessagesForAPI() })
             });
-            if (!response.ok || !response.body) throw new Error('Stream request failed');
+            if (!response.ok) {
+                const detail = (await response.text()).trim();
+                throw new Error(detail || `HTTP ${response.status}`);
+            }
+            if (!response.body) throw new Error('Empty stream response');
 
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
@@ -449,11 +453,13 @@
             chats[currentChatId].messages.push({ text: reply, sender: 'bot', time: getTimeString() });
             await saveCurrentChat();
         } catch (e) {
+            const detail = e && e.message ? e.message : '';
+            const errorText = detail ? `${t('chat.request_failed')}\n${detail}` : t('chat.request_failed');
             bubble.parentElement.classList.remove('streaming');
-            bubble.textContent = t('chat.request_failed');
-            chats[currentChatId].messages.push({ text: t('chat.request_failed'), sender: 'bot', time: getTimeString() });
+            bubble.textContent = errorText;
+            chats[currentChatId].messages.push({ text: errorText, sender: 'bot', time: getTimeString() });
             await saveCurrentChat();
-            addLog('AI stream failed', 'error');
+            addLog('AI stream failed: ' + detail, 'error');
         } finally {
             chatSend.disabled = false;
         }
