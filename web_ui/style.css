@@ -382,6 +382,8 @@ textarea:focus {
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
 }
 
+#page-chat { overflow: hidden; }
+
 .chat-layout {
     display: flex;
     flex-direction: column;
@@ -554,8 +556,10 @@ textarea:focus {
     display: flex;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
     position: relative;
     padding: 12px;
+    overflow: hidden;
 }
 
 .chat-messages {
@@ -937,10 +941,9 @@ textarea:focus {
     cursor: pointer;
 }
 
-.ai-profile-actions button:disabled {
-    opacity: 0.55;
-    cursor: default;
-}
+.ai-profile-actions .btn-active { color: var(--accent); background: rgba(99, 102, 241, 0.1); }
+.ai-profile-actions .btn-edit { color: var(--text-secondary); background: rgba(0, 0, 0, 0.05); }
+.ai-profile-actions .btn-delete { color: var(--error); background: rgba(239, 68, 68, 0.1); }
 
 .message.bot.streaming .message-bubble::after {
     content: '▋';

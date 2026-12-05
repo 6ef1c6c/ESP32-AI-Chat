@@ -148,7 +148,7 @@
                     <div class="settings-group glass-card">
                         <h3 data-i18n="settings.ai.title">AI 配置</h3>
                         <div class="ai-profiles" id="ai-profiles"></div>
-                        <h4 class="sub-title" data-i18n="settings.ai.add_title">添加模型</h4>
+                        <h4 class="sub-title" id="ai-form-title" data-i18n="settings.ai.add_title">添加模型</h4>
                         <div class="input-item">
                             <span data-i18n="settings.ai.name">名称</span>
                             <input type="text" id="ai-name" data-i18n-placeholder="settings.ai.name_placeholder" placeholder="例如 OpenAI">
@@ -170,6 +170,7 @@
                             <textarea id="ai-personality" data-i18n-placeholder="settings.ai.personality_placeholder" placeholder="输入系统提示词 / 人格设定"></textarea>
                         </div>
                         <button class="btn-primary" id="btn-save-ai" data-i18n="settings.ai.save_btn">添加模型</button>
+                        <button class="btn-secondary" id="btn-cancel-ai" data-i18n="settings.ai.cancel" style="display:none">取消编辑</button>
                     </div>
 
                     <div class="settings-group glass-card">

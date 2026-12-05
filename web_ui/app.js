@@ -5,7 +5,7 @@
         zh: {
             'nav.chat': '聊天', 'nav.logs': '日志', 'nav.settings': '设置', 'nav.about': '关于',
             'chat.sidebar_title': '会话', 'chat.input_placeholder': '输入消息...',
-            'chat.new_title': '聊天', 'chat.welcome': '你好，我是 ESP32-C6 AI 助手。',
+            'chat.new_title': '聊天',
             'chat.rename_title': '重命名会话', 'chat.rename_placeholder': '输入新名称', 'logs.chat_renamed': '会话已重命名',
             'logs.boot': '系统启动完成', 'logs.ui_loaded': 'Web UI 已加载',
             'logs.send_msg': '消息已发送', 'logs.new_chat': '新会话已创建', 'logs.chat_deleted': '会话已删除',
@@ -28,7 +28,8 @@
             'settings.ai.model': '模型', 'settings.ai.model_placeholder': '输入模型名称',
             'settings.ai.name': '名称', 'settings.ai.name_placeholder': '例如 OpenAI',
             'settings.ai.personality': '人格设置', 'settings.ai.personality_placeholder': '输入系统提示词 / 人格设定',
-            'settings.ai.save_btn': '添加模型', 'settings.ai.use': '使用', 'settings.ai.current': '当前使用', 'settings.ai.add_title': '添加模型',
+            'settings.ai.save_btn': '添加模型', 'settings.ai.update_btn': '保存修改', 'settings.ai.cancel': '取消编辑',
+            'settings.ai.use': '使用', 'settings.ai.edit': '编辑', 'settings.ai.add_title': '添加模型', 'settings.ai.edit_title': '编辑模型',
             'settings.ai.empty_profiles': '暂无模型配置', 'settings.ai.fill_all': '请填写名称、API 地址、API Key 和模型',
             'settings.ai.delete_confirm': '确定删除这个模型配置吗？',
             'chat.no_model': '没有可用的 AI 模型，请先在设置中添加模型。',
@@ -52,7 +53,7 @@
         en: {
             'nav.chat': 'Chat', 'nav.logs': 'Logs', 'nav.settings': 'Settings', 'nav.about': 'About',
             'chat.sidebar_title': 'Chats', 'chat.input_placeholder': 'Type a message...',
-            'chat.new_title': 'Chat', 'chat.welcome': 'Hello, I am the ESP32-C6 AI assistant.',
+            'chat.new_title': 'Chat',
             'chat.rename_title': 'Rename chat', 'chat.rename_placeholder': 'Enter new name', 'logs.chat_renamed': 'Chat renamed',
             'logs.boot': 'System boot complete', 'logs.ui_loaded': 'Web UI loaded',
             'logs.send_msg': 'Message sent', 'logs.new_chat': 'New chat created', 'logs.chat_deleted': 'Chat deleted',
@@ -75,7 +76,8 @@
             'settings.ai.model': 'Model', 'settings.ai.model_placeholder': 'Enter model name',
             'settings.ai.name': 'Name', 'settings.ai.name_placeholder': 'e.g. OpenAI',
             'settings.ai.personality': 'Personality', 'settings.ai.personality_placeholder': 'Enter system prompt / personality',
-            'settings.ai.save_btn': 'Add Model', 'settings.ai.use': 'Use', 'settings.ai.current': 'Current', 'settings.ai.add_title': 'Add Model',
+            'settings.ai.save_btn': 'Add Model', 'settings.ai.update_btn': 'Save Changes', 'settings.ai.cancel': 'Cancel Edit',
+            'settings.ai.use': 'Use', 'settings.ai.edit': 'Edit', 'settings.ai.add_title': 'Add Model', 'settings.ai.edit_title': 'Edit Model',
             'settings.ai.empty_profiles': 'No models configured', 'settings.ai.fill_all': 'Please fill name, API URL, API Key and model',
             'settings.ai.delete_confirm': 'Delete this model config?',
             'chat.no_model': 'No AI model available. Please add one in settings.',
@@ -111,6 +113,7 @@
         document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.getAttribute('data-i18n')));
         document.querySelectorAll('[data-i18n-placeholder]').forEach(el => el.placeholder = t(el.getAttribute('data-i18n-placeholder')));
         document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === currentLang));
+        updateProfileFormLabels();
     }
 
     function refreshLocalizedLists() {
@@ -278,7 +281,7 @@
     async function createChat() {
         const id = generateId();
         const title = `${t('chat.new_title')} ${Object.keys(chats).length + 1}`;
-        chats[id] = { title, messages: [{ text: t('chat.welcome'), sender: 'bot', time: getTimeString() }] };
+        chats[id] = { title, messages: [] };
         await loadChat(id);
         await saveCurrentChat();
         closeDrawer();
@@ -291,11 +294,11 @@
             const data = await apiGet(`/api/chat/get?id=${id}`);
             if (data && Array.isArray(data.messages)) {
                 chats[id].title = data.title || chats[id].title;
-                chats[id].messages = data.messages.length > 0 ? data.messages : [{ text: t('chat.welcome'), sender: 'bot', time: getTimeString() }];
+                chats[id].messages = data.messages;
             } else if (Array.isArray(data) && data.length > 0) {
                 chats[id].messages = data;
             } else {
-                chats[id].messages = [{ text: t('chat.welcome'), sender: 'bot', time: getTimeString() }];
+                chats[id].messages = [];
             }
         } catch (e) {
             addLog(t('logs.load_chat_failed'), 'error');
@@ -567,9 +570,12 @@
     const aiPersonality = document.getElementById('ai-personality');
     const aiProfilesEl = document.getElementById('ai-profiles');
     const btnSaveAi = document.getElementById('btn-save-ai');
+    const btnCancelAi = document.getElementById('btn-cancel-ai');
+    const aiFormTitle = document.getElementById('ai-form-title');
 
     let aiProfiles = [];
     let aiActiveId = '';
+    let editingProfileId = '';
 
     function maskKey(key) {
         if (!key || key.length <= 12) return key;
@@ -596,6 +602,36 @@
         }
     }
 
+    function updateProfileFormLabels() {
+        btnSaveAi.textContent = editingProfileId ? t('settings.ai.update_btn') : t('settings.ai.save_btn');
+        aiFormTitle.textContent = editingProfileId ? t('settings.ai.edit_title') : t('settings.ai.add_title');
+    }
+
+    function resetProfileForm() {
+        editingProfileId = '';
+        aiName.value = '';
+        aiApiUrl.value = '';
+        aiApiKey.value = '';
+        aiModel.value = '';
+        aiPersonality.value = '';
+        btnCancelAi.style.display = 'none';
+        updateProfileFormLabels();
+    }
+
+    function editProfile(id) {
+        const profile = aiProfiles.find(p => p.id === id);
+        if (!profile) return;
+        editingProfileId = id;
+        aiName.value = profile.name;
+        aiApiUrl.value = profile.api_url;
+        aiApiKey.value = profile.api_key;
+        aiModel.value = profile.model;
+        aiPersonality.value = profile.personality;
+        btnCancelAi.style.display = 'block';
+        updateProfileFormLabels();
+        aiName.focus();
+    }
+
     function renderAiProfiles() {
         aiProfilesEl.innerHTML = '';
         if (aiProfiles.length === 0) {
@@ -606,8 +642,11 @@
             const active = p.id === aiActiveId;
             const item = document.createElement('div');
             item.className = `ai-profile-item${active ? ' active' : ''}`;
-            item.innerHTML = `<div class="ai-profile-info"><span class="ai-profile-name">${escapeHtml(p.name)} ${active ? '✓' : ''}</span><span class="ai-profile-meta">${escapeHtml(p.model)} @ ${escapeHtml(p.api_url)}</span></div><div class="ai-profile-actions"><button class="btn-active"${active ? ' disabled' : ''}>${active ? t('settings.ai.current') : t('settings.ai.use')}</button><button class="btn-delete">${t('wifi.delete')}</button></div>`;
-            item.querySelector('.btn-active').addEventListener('click', () => setActiveProfile(p.id));
+            const useButton = active ? '' : `<button class="btn-active">${t('settings.ai.use')}</button>`;
+            item.innerHTML = `<div class="ai-profile-info"><span class="ai-profile-name">${escapeHtml(p.name)} ${active ? '✓' : ''}</span><span class="ai-profile-meta">${escapeHtml(p.model)} @ ${escapeHtml(p.api_url)}</span></div><div class="ai-profile-actions">${useButton}<button class="btn-edit">${t('settings.ai.edit')}</button><button class="btn-delete">${t('wifi.delete')}</button></div>`;
+            const useBtn = item.querySelector('.btn-active');
+            if (useBtn) useBtn.addEventListener('click', () => setActiveProfile(p.id));
+            item.querySelector('.btn-edit').addEventListener('click', () => editProfile(p.id));
             item.querySelector('.btn-delete').addEventListener('click', () => deleteProfile(p.id));
             aiProfilesEl.appendChild(item);
         });
@@ -617,13 +656,14 @@
         if (!confirm(t('settings.ai.delete_confirm'))) return;
         if ((await apiPost('/api/ai/profiles/delete', { id })).success) {
             aiProfiles = aiProfiles.filter(p => p.id !== id);
+            if (editingProfileId === id) resetProfileForm();
             if (aiActiveId === id) aiActiveId = aiProfiles[0]?.id || '';
             renderAiProfiles();
             if (aiActiveId) await setActiveProfile(aiActiveId);
         }
     }
 
-    async function addProfile() {
+    async function saveProfile() {
         const name = aiName.value.trim();
         const url = aiApiUrl.value.trim();
         const key = aiApiKey.value.trim();
@@ -631,22 +671,36 @@
         const personality = aiPersonality.value.trim();
         if (!name || !url || !key || !model) return alert(t('settings.ai.fill_all'));
 
+        if (editingProfileId) {
+            const idx = aiProfiles.findIndex(p => p.id === editingProfileId);
+            if (idx < 0) {
+                resetProfileForm();
+                return;
+            }
+            const previous = aiProfiles[idx];
+            aiProfiles[idx] = { ...previous, name, api_url: url, api_key: key, model, personality };
+            if (await saveAiProfiles(aiProfiles)) {
+                resetProfileForm();
+                renderAiProfiles();
+            } else {
+                aiProfiles[idx] = previous;
+            }
+            return;
+        }
+
         const newProfile = { id: generateId(), name, api_url: url, api_key: key, model, personality };
         aiProfiles.push(newProfile);
         if (await saveAiProfiles(aiProfiles)) {
-            aiName.value = '';
-            aiApiUrl.value = '';
-            aiApiKey.value = '';
-            aiModel.value = '';
-            aiPersonality.value = '';
             if (!aiActiveId) await setActiveProfile(newProfile.id);
+            resetProfileForm();
             renderAiProfiles();
         } else {
             aiProfiles.pop();
         }
     }
 
-    btnSaveAi.addEventListener('click', addProfile);
+    btnSaveAi.addEventListener('click', saveProfile);
+    btnCancelAi.addEventListener('click', resetProfileForm);
 
     const rgbModeButtons = document.querySelectorAll('.rgb-btn');
     const rgbPinInput = document.getElementById('rgb-pin');
