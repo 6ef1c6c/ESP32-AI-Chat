@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 #include <functional>
 #include "storage.h"
 
@@ -20,9 +21,10 @@ bool start_ap(const storage::APConfig& cfg);
 bool connect_sta(const std::string& ssid, const std::string& password);
 void disconnect_sta();
 std::vector<ScannedAP> scan_networks();
-bool scan_and_connect_saved();
 bool is_sta_connected();
 std::string get_sta_ip();
+int get_baidu_ping();
+int get_google_ping();
 void apply_dns();
 void enable_nat();
 void run_connectivity_test();

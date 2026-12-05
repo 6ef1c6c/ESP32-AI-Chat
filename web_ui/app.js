@@ -4,7 +4,6 @@
     const translations = {
         zh: {
             'nav.chat': '聊天', 'nav.logs': '日志', 'nav.settings': '设置', 'nav.about': '关于',
-            'header.online': '已联网', 'header.ap_mode': 'AP 模式',
             'chat.sidebar_title': '会话', 'chat.input_placeholder': '输入消息...',
             'chat.new_title': '聊天', 'chat.welcome': '你好，我是 ESP32-C6 AI 助手。',
             'chat.rename_title': '重命名会话', 'chat.rename_placeholder': '输入新名称', 'logs.chat_renamed': '会话已重命名',
@@ -29,7 +28,7 @@
             'settings.ai.model': '模型', 'settings.ai.model_placeholder': '输入模型名称',
             'settings.ai.name': '名称', 'settings.ai.name_placeholder': '例如 OpenAI',
             'settings.ai.personality': '人格设置', 'settings.ai.personality_placeholder': '输入系统提示词 / 人格设定',
-            'settings.ai.save_btn': '添加模型', 'settings.ai.use': '使用', 'settings.ai.add_title': '添加模型',
+            'settings.ai.save_btn': '添加模型', 'settings.ai.use': '使用', 'settings.ai.current': '当前使用', 'settings.ai.add_title': '添加模型',
             'settings.ai.empty_profiles': '暂无模型配置', 'settings.ai.fill_all': '请填写名称、API 地址、API Key 和模型',
             'settings.ai.delete_confirm': '确定删除这个模型配置吗？',
             'chat.no_model': '没有可用的 AI 模型，请先在设置中添加模型。',
@@ -37,7 +36,9 @@
             'settings.system.title': '系统', 'settings.system.reboot': '重启设备', 'settings.system.factory_reset': '恢复出厂设置',
             'logs.reboot': '设备重启中...', 'logs.factory_reset': '恢复出厂设置中...', 'logs.reboot_confirm': '确定要重启设备吗？', 'logs.factory_reset_confirm': '确定要恢复出厂设置吗？所有数据将被清除。',
             'settings.log.title': '日志等级', 'settings.log.off': '关闭', 'settings.log.error': 'Error', 'settings.log.info': 'Info', 'settings.log.debug': 'Debug',
-            'settings.wifi.title': 'WiFi 连接', 'settings.wifi.ssid': 'WiFi 名称', 'settings.wifi.ssid_placeholder': '输入 WiFi SSID',
+            'settings.wifi.title': 'WiFi 连接', 'settings.wifi.connection': 'WiFi 状态', 'settings.wifi.connected': '已连接', 'settings.wifi.disconnected': '未连接',
+            'settings.wifi.baidu': '百度连通性', 'settings.wifi.google': 'Google 连通性',
+            'settings.wifi.ssid': 'WiFi 名称', 'settings.wifi.ssid_placeholder': '输入 WiFi SSID',
             'settings.wifi.password': '密码', 'settings.wifi.password_placeholder': '输入密码',
             'settings.wifi.add_btn': '添加并保存', 'settings.wifi.saved_title': '已保存的网络', 'settings.wifi.empty_ssid': '请输入 WiFi 名称',
             'settings.wifi.scan_title': '附近网络', 'settings.wifi.scan_btn': '扫描', 'settings.wifi.scan_empty': '未发现网络', 'settings.wifi.scan_failed': '扫描失败',
@@ -50,7 +51,6 @@
         },
         en: {
             'nav.chat': 'Chat', 'nav.logs': 'Logs', 'nav.settings': 'Settings', 'nav.about': 'About',
-            'header.online': 'Online', 'header.ap_mode': 'AP Mode',
             'chat.sidebar_title': 'Chats', 'chat.input_placeholder': 'Type a message...',
             'chat.new_title': 'Chat', 'chat.welcome': 'Hello, I am the ESP32-C6 AI assistant.',
             'chat.rename_title': 'Rename chat', 'chat.rename_placeholder': 'Enter new name', 'logs.chat_renamed': 'Chat renamed',
@@ -75,7 +75,7 @@
             'settings.ai.model': 'Model', 'settings.ai.model_placeholder': 'Enter model name',
             'settings.ai.name': 'Name', 'settings.ai.name_placeholder': 'e.g. OpenAI',
             'settings.ai.personality': 'Personality', 'settings.ai.personality_placeholder': 'Enter system prompt / personality',
-            'settings.ai.save_btn': 'Add Model', 'settings.ai.use': 'Use', 'settings.ai.add_title': 'Add Model',
+            'settings.ai.save_btn': 'Add Model', 'settings.ai.use': 'Use', 'settings.ai.current': 'Current', 'settings.ai.add_title': 'Add Model',
             'settings.ai.empty_profiles': 'No models configured', 'settings.ai.fill_all': 'Please fill name, API URL, API Key and model',
             'settings.ai.delete_confirm': 'Delete this model config?',
             'chat.no_model': 'No AI model available. Please add one in settings.',
@@ -83,7 +83,9 @@
             'settings.system.title': 'System', 'settings.system.reboot': 'Reboot Device', 'settings.system.factory_reset': 'Factory Reset',
             'logs.reboot': 'Rebooting...', 'logs.factory_reset': 'Factory resetting...', 'logs.reboot_confirm': 'Reboot device?', 'logs.factory_reset_confirm': 'Factory reset? All data will be lost.',
             'settings.log.title': 'Log Level', 'settings.log.off': 'Off', 'settings.log.error': 'Error', 'settings.log.info': 'Info', 'settings.log.debug': 'Debug',
-            'settings.wifi.title': 'WiFi Connection', 'settings.wifi.ssid': 'WiFi Name', 'settings.wifi.ssid_placeholder': 'Enter WiFi SSID',
+            'settings.wifi.title': 'WiFi Connection', 'settings.wifi.connection': 'WiFi Status', 'settings.wifi.connected': 'Connected', 'settings.wifi.disconnected': 'Disconnected',
+            'settings.wifi.baidu': 'Baidu Connectivity', 'settings.wifi.google': 'Google Connectivity',
+            'settings.wifi.ssid': 'WiFi Name', 'settings.wifi.ssid_placeholder': 'Enter WiFi SSID',
             'settings.wifi.password': 'Password', 'settings.wifi.password_placeholder': 'Enter password',
             'settings.wifi.add_btn': 'Add & Save', 'settings.wifi.saved_title': 'Saved Networks', 'settings.wifi.empty_ssid': 'Please enter WiFi name',
             'settings.wifi.scan_title': 'Nearby Networks', 'settings.wifi.scan_btn': 'Scan', 'settings.wifi.scan_empty': 'No networks found', 'settings.wifi.scan_failed': 'Scan failed',
@@ -114,7 +116,7 @@
     function refreshLocalizedLists() {
         renderChatList();
         loadWifiList();
-        updateNetworkStatus();
+        updateWifiStatus();
     }
 
     async function setLanguage(lang) {
@@ -559,7 +561,6 @@
     const aiPersonality = document.getElementById('ai-personality');
     const aiProfilesEl = document.getElementById('ai-profiles');
     const btnSaveAi = document.getElementById('btn-save-ai');
-    const modelSelect = document.getElementById('model-select');
 
     let aiProfiles = [];
     let aiActiveId = '';
@@ -575,7 +576,6 @@
             aiActiveId = data.active || (aiProfiles[0]?.id || '');
             if (!aiProfiles.some(p => p.id === aiActiveId)) aiActiveId = aiProfiles[0]?.id || '';
             renderAiProfiles();
-            updateModelSelect();
         }, 'logs.load_ai_failed');
     }
 
@@ -587,19 +587,7 @@
         if (await saveConfig('/api/ai/active', { id }, 'logs.ai_saved', 'logs.ai_save_failed')) {
             aiActiveId = id;
             renderAiProfiles();
-            updateModelSelect();
         }
-    }
-
-    function updateModelSelect() {
-        modelSelect.innerHTML = '';
-        aiProfiles.forEach(p => {
-            const opt = document.createElement('option');
-            opt.value = p.id;
-            opt.textContent = p.name;
-            opt.selected = p.id === aiActiveId;
-            modelSelect.appendChild(opt);
-        });
     }
 
     function renderAiProfiles() {
@@ -609,9 +597,10 @@
             return;
         }
         aiProfiles.forEach(p => {
+            const active = p.id === aiActiveId;
             const item = document.createElement('div');
-            item.className = 'ai-profile-item';
-            item.innerHTML = `<div class="ai-profile-info"><span class="ai-profile-name">${escapeHtml(p.name)} ${p.id === aiActiveId ? '✓' : ''}</span><span class="ai-profile-meta">${escapeHtml(p.model)} @ ${escapeHtml(p.api_url)}</span></div><div class="ai-profile-actions"><button class="btn-active">${t('settings.ai.use')}</button><button class="btn-delete">${t('wifi.delete')}</button></div>`;
+            item.className = `ai-profile-item${active ? ' active' : ''}`;
+            item.innerHTML = `<div class="ai-profile-info"><span class="ai-profile-name">${escapeHtml(p.name)} ${active ? '✓' : ''}</span><span class="ai-profile-meta">${escapeHtml(p.model)} @ ${escapeHtml(p.api_url)}</span></div><div class="ai-profile-actions"><button class="btn-active"${active ? ' disabled' : ''}>${active ? t('settings.ai.current') : t('settings.ai.use')}</button><button class="btn-delete">${t('wifi.delete')}</button></div>`;
             item.querySelector('.btn-active').addEventListener('click', () => setActiveProfile(p.id));
             item.querySelector('.btn-delete').addEventListener('click', () => deleteProfile(p.id));
             aiProfilesEl.appendChild(item);
@@ -624,7 +613,6 @@
             aiProfiles = aiProfiles.filter(p => p.id !== id);
             if (aiActiveId === id) aiActiveId = aiProfiles[0]?.id || '';
             renderAiProfiles();
-            updateModelSelect();
             if (aiActiveId) await setActiveProfile(aiActiveId);
         }
     }
@@ -645,15 +633,13 @@
             aiApiKey.value = '';
             aiModel.value = '';
             aiPersonality.value = '';
-            if (!aiActiveId) aiActiveId = newProfile.id;
+            if (!aiActiveId) await setActiveProfile(newProfile.id);
             renderAiProfiles();
-            updateModelSelect();
         } else {
             aiProfiles.pop();
         }
     }
 
-    modelSelect.addEventListener('change', () => setActiveProfile(modelSelect.value));
     btnSaveAi.addEventListener('click', addProfile);
 
     const rgbModeButtons = document.querySelectorAll('.rgb-btn');
@@ -760,14 +746,39 @@
     const btnToggleAp = document.getElementById('btn-toggle-ap');
     const btnReboot = document.getElementById('btn-reboot');
     const btnFactoryReset = document.getElementById('btn-factory-reset');
-    const headerStatus = document.getElementById('header-status');
+    const wifiConnectionState = document.getElementById('wifi-connection-state');
+    const baiduPingState = document.getElementById('baidu-ping-state');
+    const googlePingState = document.getElementById('google-ping-state');
 
     let lastStatus = {};
     let apLoaded = false;
 
-    function updateNetworkStatus() {
-        headerStatus.textContent = lastStatus.sta_connected ? t('header.online') : t('header.ap_mode');
-        document.querySelector('.status-dot').classList.toggle('offline', !lastStatus.sta_connected);
+    function setPingState(el, value) {
+        if (!el) return;
+        el.classList.remove('connectivity-ok', 'connectivity-fail', 'connectivity-pending');
+        if (value === 1) {
+            el.textContent = '✓';
+            el.classList.add('connectivity-ok');
+        } else if (value === 0) {
+            el.textContent = '✗';
+            el.classList.add('connectivity-fail');
+        } else {
+            el.textContent = '…';
+            el.classList.add('connectivity-pending');
+        }
+    }
+
+    function updateWifiStatus() {
+        const connected = !!lastStatus.sta_connected;
+        if (wifiConnectionState) {
+            wifiConnectionState.textContent = connected ? t('settings.wifi.connected') : t('settings.wifi.disconnected');
+            wifiConnectionState.classList.remove('connectivity-ok', 'connectivity-fail');
+            wifiConnectionState.classList.add(connected ? 'connectivity-ok' : 'connectivity-fail');
+        }
+        setPingState(baiduPingState, connected ? lastStatus.baidu_ping : 0);
+        setPingState(googlePingState, connected ? lastStatus.google_ping : 0);
+        const dot = document.querySelector('.status-dot');
+        if (dot) dot.classList.toggle('offline', !connected);
     }
 
     async function loadStatus() {
@@ -779,7 +790,7 @@
                 applyLanguage();
                 refreshLocalizedLists();
             } else {
-                updateNetworkStatus();
+                updateWifiStatus();
             }
             if (!apLoaded) {
                 apSsid.value = lastStatus.ap?.ssid || '';

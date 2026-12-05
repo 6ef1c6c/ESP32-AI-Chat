@@ -5,6 +5,9 @@
 #include "esp_event.h"
 #include "esp_netif.h"
 #include "esp_random.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "freertos/semphr.h"
 #include "ping/ping_sock.h"
 #include "lwip/inet.h"
 #include "lwip/ip_addr.h"
@@ -24,8 +27,19 @@ static const char* TAG = "wifi_mgr";
 static esp_netif_t* s_sta_netif = nullptr;
 static esp_netif_t* s_ap_netif = nullptr;
 static wifi::OnStatusChange s_status_cb = nullptr;
-static bool s_sta_connected = false;
-static std::string s_sta_ssid;
+static volatile bool s_sta_connected = false;
+static volatile TickType_t s_last_connect_attempt = 0;
+static volatile int s_baidu_ping = -1;
+static volatile int s_google_ping = -1;
+static SemaphoreHandle_t s_scan_lock = nullptr;
+
+struct ScanLock {
+    bool locked;
+    ScanLock() : locked(s_scan_lock && xSemaphoreTake(s_scan_lock, portMAX_DELAY) == pdTRUE) {}
+    ~ScanLock() {
+        if (locked) xSemaphoreGive(s_scan_lock);
+    }
+};
 
 static void notify_status(const std::string& status) {
     ESP_LOGI(TAG, "%s", status.c_str());
@@ -37,7 +51,10 @@ static void event_handler(void* arg, esp_event_base_t event_base, int32_t event_
         notify_status("STA started");
     } else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
         s_sta_connected = false;
-        notify_status("STA disconnected");
+        s_baidu_ping = -1;
+        s_google_ping = -1;
+        auto* event = (wifi_event_sta_disconnected_t*)event_data;
+        notify_status("STA disconnected, reason=" + std::to_string(event ? event->reason : 0));
     } else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_AP_STACONNECTED) {
         notify_status("AP client connected: " + std::to_string(((wifi_event_ap_staconnected_t*)event_data)->aid));
     } else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_AP_STADISCONNECTED) {
@@ -46,7 +63,7 @@ static void event_handler(void* arg, esp_event_base_t event_base, int32_t event_
         char ip_str[16];
         esp_ip4addr_ntoa(&((ip_event_got_ip_t*)event_data)->ip_info.ip, ip_str, sizeof(ip_str));
         s_sta_connected = true;
-        notify_status("STA connected: " + s_sta_ssid + " IP: " + ip_str);
+        notify_status("STA connected, IP: " + std::string(ip_str));
         wifi::apply_dns();
         wifi::enable_nat();
         wifi::run_connectivity_test();
@@ -70,6 +87,8 @@ static void setup_random_mac_and_hostname() {
 
 namespace wifi {
 
+static void reconnect_task(void* arg);
+
 bool init() {
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
@@ -89,6 +108,10 @@ bool init() {
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
     ESP_ERROR_CHECK(esp_wifi_start());
 
+    s_scan_lock = xSemaphoreCreateMutex();
+    if (xTaskCreate(reconnect_task, "wifi_reconnect", 4096, nullptr, 5, nullptr) != pdPASS) {
+        notify_status("Reconnect task create failed");
+    }
     notify_status("WiFi initialized");
     return true;
 }
@@ -128,9 +151,8 @@ bool start_ap(const storage::APConfig& cfg) {
     return true;
 }
 
-bool connect_sta(const std::string& ssid, const std::string& password) {
+static bool connect_sta_internal(const std::string& ssid, const std::string& password, bool announce) {
     if (ssid.empty()) return false;
-    s_sta_ssid = ssid;
     esp_wifi_disconnect();
 
     wifi_config_t sta_config = {};
@@ -148,8 +170,13 @@ bool connect_sta(const std::string& ssid, const std::string& password) {
         notify_status("STA connect failed: " + ssid + " (" + esp_err_to_name(err) + ")");
         return false;
     }
-    notify_status("Connecting: " + ssid);
+    s_last_connect_attempt = xTaskGetTickCount();
+    if (announce) notify_status("Connecting: " + ssid);
     return true;
+}
+
+bool connect_sta(const std::string& ssid, const std::string& password) {
+    return connect_sta_internal(ssid, password, true);
 }
 
 static std::string auth_mode_to_str(wifi_auth_mode_t auth) {
@@ -168,14 +195,15 @@ static std::string auth_mode_to_str(wifi_auth_mode_t auth) {
     }
 }
 
-static std::vector<wifi_ap_record_t> do_scan() {
+static std::vector<wifi_ap_record_t> do_scan(bool announce = true) {
+    ScanLock lock;
     wifi_scan_config_t scan_conf = {};
     scan_conf.scan_type = WIFI_SCAN_TYPE_ACTIVE;
     scan_conf.scan_time.active.min = 100;
     scan_conf.scan_time.active.max = 300;
 
     if (esp_wifi_scan_start(&scan_conf, true) != ESP_OK) {
-        notify_status("WiFi scan failed");
+        if (announce) notify_status("WiFi scan failed");
         return {};
     }
 
@@ -218,31 +246,81 @@ void disconnect_sta() {
     s_sta_connected = false;
 }
 
-bool scan_and_connect_saved() {
-    notify_status("Scanning WiFi...");
-    auto records = do_scan();
-    if (records.empty()) {
-        notify_status("No WiFi found");
+static bool try_connect_saved(const std::vector<storage::WiFiCredential>& saved) {
+    auto records = do_scan(false);
+    if (records.empty()) return false;
+    std::sort(records.begin(), records.end(), [](const wifi_ap_record_t& a, const wifi_ap_record_t& b) {
+        return a.rssi > b.rssi;
+    });
+
+    // Do not override a connection attempt that is still in progress.
+    if (s_last_connect_attempt != 0 &&
+        (xTaskGetTickCount() - s_last_connect_attempt) < pdMS_TO_TICKS(15000)) {
         return false;
     }
 
-    auto saved = storage::load_wifi_creds();
     for (const auto& ap : records) {
         std::string found_ssid((char*)ap.ssid);
         for (const auto& cred : saved) {
             if (cred.ssid == found_ssid) {
-                notify_status("Found saved network: " + found_ssid + " RSSI: " + std::to_string(ap.rssi));
-                return connect_sta(cred.ssid, cred.password);
+                ESP_LOGI(TAG, "Trying saved WiFi: %s, RSSI: %d", found_ssid.c_str(), ap.rssi);
+                return connect_sta_internal(cred.ssid, cred.password, false);
             }
         }
     }
-
-    notify_status("No saved WiFi matched");
     return false;
+}
+
+static void reconnect_task(void* arg) {
+    bool searching = false;
+    vTaskDelay(pdMS_TO_TICKS(3000));
+
+    while (true) {
+        if (s_sta_connected) {
+            searching = false;
+            vTaskDelay(pdMS_TO_TICKS(2000));
+            continue;
+        }
+
+        if (!searching) {
+            notify_status("Searching for saved WiFi...");
+            searching = true;
+        }
+
+        auto saved = storage::load_wifi_creds();
+        if (saved.empty()) {
+            vTaskDelay(pdMS_TO_TICKS(5000));
+            continue;
+        }
+
+        TickType_t since_attempt = xTaskGetTickCount() - s_last_connect_attempt;
+        if (s_last_connect_attempt != 0 && since_attempt < pdMS_TO_TICKS(15000)) {
+            vTaskDelay(pdMS_TO_TICKS(2000));
+            continue;
+        }
+
+        if (try_connect_saved(saved)) {
+            for (int i = 0; i < 10 && !s_sta_connected; ++i) {
+                vTaskDelay(pdMS_TO_TICKS(1000));
+            }
+        }
+
+        if (!s_sta_connected) {
+            vTaskDelay(pdMS_TO_TICKS(5000));
+        }
+    }
 }
 
 bool is_sta_connected() {
     return s_sta_connected;
+}
+
+int get_baidu_ping() {
+    return s_baidu_ping;
+}
+
+int get_google_ping() {
+    return s_google_ping;
 }
 
 std::string get_sta_ip() {
@@ -272,13 +350,22 @@ void enable_nat() {
     notify_status("AP clients share STA internet");
 }
 
+static void set_ping_status(bool is_baidu, int status) {
+    if (is_baidu) s_baidu_ping = status;
+    else s_google_ping = status;
+}
+
 struct PingCtx {
     bool is_baidu;
     esp_ping_handle_t handle;
+    bool success;
 };
 
 static void ping_success(esp_ping_handle_t hdl, void* args) {
     PingCtx* ctx = (PingCtx*)args;
+    ctx->success = true;
+    set_ping_status(ctx->is_baidu, 1);
+
     uint32_t elapsed, seq;
     ip_addr_t target_addr;
     esp_ping_get_profile(hdl, ESP_PING_PROF_SEQNO, &seq, sizeof(seq));
@@ -289,8 +376,14 @@ static void ping_success(esp_ping_handle_t hdl, void* args) {
     notify_status(std::string(ctx->is_baidu ? "Baidu" : "Google") + ": " + result);
 }
 
+static void ping_timeout(esp_ping_handle_t hdl, void* args) {
+    PingCtx* ctx = (PingCtx*)args;
+    if (!ctx->success) set_ping_status(ctx->is_baidu, 0);
+}
+
 static void ping_end(esp_ping_handle_t hdl, void* args) {
     PingCtx* ctx = (PingCtx*)args;
+    if (!ctx->success) set_ping_status(ctx->is_baidu, 0);
     esp_ping_delete_session(ctx->handle);
     delete ctx;
 }
@@ -324,11 +417,12 @@ static bool resolve_host_prefer_ipv6(const char* host, ip_addr_t* target) {
 static void run_ping(const char* host, bool is_baidu) {
     ip_addr_t target_addr;
     if (!resolve_host_prefer_ipv6(host, &target_addr)) {
+        set_ping_status(is_baidu, 0);
         notify_status(std::string(host) + " resolve failed");
         return;
     }
 
-    PingCtx* ctx = new PingCtx{is_baidu, nullptr};
+    PingCtx* ctx = new PingCtx{is_baidu, nullptr, false};
     esp_ping_config_t config = ESP_PING_DEFAULT_CONFIG();
     config.target_addr = target_addr;
     config.count = 3;
@@ -338,19 +432,24 @@ static void run_ping(const char* host, bool is_baidu) {
     esp_ping_callbacks_t cbs = {
         .cb_args = ctx,
         .on_ping_success = ping_success,
-        .on_ping_timeout = nullptr,
+        .on_ping_timeout = ping_timeout,
         .on_ping_end = ping_end,
     };
 
     if (esp_ping_new_session(&config, &cbs, &ctx->handle) != ESP_OK) {
+        set_ping_status(is_baidu, 0);
         delete ctx;
         notify_status(std::string(host) + " ping init failed");
         return;
     }
-    esp_ping_start(ctx->handle);
+    if (esp_ping_start(ctx->handle) != ESP_OK) {
+        set_ping_status(is_baidu, 0);
+    }
 }
 
 void run_connectivity_test() {
+    s_baidu_ping = -1;
+    s_google_ping = -1;
     notify_status("Running connectivity test...");
     run_ping("www.baidu.com", true);
     run_ping("www.google.com", false);

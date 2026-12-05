@@ -100,6 +100,8 @@ static esp_err_t api_status(httpd_req_t* req) {
     cJSON* root = cJSON_CreateObject();
     cJSON_AddBoolToObject(root, "sta_connected", wifi::is_sta_connected());
     cJSON_AddStringToObject(root, "sta_ip", wifi::get_sta_ip().c_str());
+    cJSON_AddNumberToObject(root, "baidu_ping", wifi::get_baidu_ping());
+    cJSON_AddNumberToObject(root, "google_ping", wifi::get_google_ping());
     cJSON_AddStringToObject(root, "language", storage::load_language().c_str());
 
     auto apcfg = storage::load_ap_config();

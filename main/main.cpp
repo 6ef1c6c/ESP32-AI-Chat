@@ -60,9 +60,6 @@ extern "C" void app_main(void) {
         return;
     }
 
-    vTaskDelay(pdMS_TO_TICKS(1000));
-    wifi::scan_and_connect_saved();
-
     if (!web::start(log_to_storage)) {
         ESP_LOGE(TAG, "Web server start failed");
         return;

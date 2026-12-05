@@ -12,7 +12,6 @@
             <div class="header-content">
                 <div class="status-dot"></div>
                 <h1>ESP32 AI Chat</h1>
-                <span class="header-status" id="header-status">AP 模式</span>
             </div>
         </header>
 
@@ -24,7 +23,6 @@
                             <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
                         </button>
                         <span class="chat-title" id="chat-title" data-i18n="chat.sidebar_title">会话</span>
-                        <select id="model-select" class="model-select"></select>
                     </div>
 
                     <div class="chat-drawer" id="chat-drawer">
@@ -98,6 +96,20 @@
 
                     <div class="settings-group glass-card">
                         <h3 data-i18n="settings.wifi.title">WiFi 连接</h3>
+                        <div class="wifi-status">
+                            <div class="wifi-status-row">
+                                <span data-i18n="settings.wifi.connection">WiFi 状态</span>
+                                <span id="wifi-connection-state">-</span>
+                            </div>
+                            <div class="wifi-status-row">
+                                <span data-i18n="settings.wifi.baidu">百度连通性</span>
+                                <span id="baidu-ping-state">-</span>
+                            </div>
+                            <div class="wifi-status-row">
+                                <span data-i18n="settings.wifi.google">Google 连通性</span>
+                                <span id="google-ping-state">-</span>
+                            </div>
+                        </div>
                         <h4 class="sub-title" data-i18n="settings.wifi.scan_title">附近网络</h4>
                         <button class="btn-secondary" id="btn-scan-wifi" data-i18n="settings.wifi.scan_btn">扫描</button>
                         <div class="wifi-scan-list" id="wifi-scan-list"></div>
