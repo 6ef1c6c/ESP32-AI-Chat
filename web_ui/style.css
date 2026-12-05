@@ -918,6 +918,7 @@ textarea:focus {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     padding: 10px;
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-sm);
@@ -929,10 +930,10 @@ textarea:focus {
     background: rgba(99, 102, 241, 0.08);
 }
 
-.ai-profile-info { display: flex; flex-direction: column; gap: 2px; }
-.ai-profile-name { font-weight: 600; font-size: 14px; }
-.ai-profile-meta { font-size: 12px; color: var(--text-secondary); }
-.ai-profile-actions { display: flex; gap: 6px; }
+.ai-profile-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.ai-profile-name { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.ai-profile-meta { font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; word-break: break-word; }
+.ai-profile-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .ai-profile-actions button {
     padding: 4px 10px;
     border: none;
