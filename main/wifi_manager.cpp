@@ -128,8 +128,10 @@ bool start_ap(const storage::APConfig& cfg) {
     esp_netif_dhcps_stop(s_ap_netif);
     esp_netif_set_ip_info(s_ap_netif, &ip_info);
 
-    uint32_t dns = ip_info.gw.addr;
-    esp_netif_dhcps_option(s_ap_netif, ESP_NETIF_OP_SET, ESP_NETIF_DOMAIN_NAME_SERVER, &dns, sizeof(dns));
+    esp_netif_dns_info_t ap_dns_main = { .ip = ESP_IP4ADDR_INIT(223, 5, 5, 5) };
+    esp_netif_dns_info_t ap_dns_backup = { .ip = ESP_IP4ADDR_INIT(8, 8, 8, 8) };
+    esp_netif_set_dns_info(s_ap_netif, ESP_NETIF_DNS_MAIN, &ap_dns_main);
+    esp_netif_set_dns_info(s_ap_netif, ESP_NETIF_DNS_BACKUP, &ap_dns_backup);
     esp_netif_dhcps_start(s_ap_netif);
 
     wifi_config_t ap_config = {};
@@ -333,13 +335,18 @@ std::string get_sta_ip() {
 }
 
 void apply_dns() {
-    esp_netif_dns_info_t dns_v4 = { .ip = ESP_IP4ADDR_INIT(223, 5, 5, 5) };
-    esp_netif_set_dns_info(s_sta_netif, ESP_NETIF_DNS_MAIN, &dns_v4);
+    ip_addr_t dns = {};
+    IP_ADDR4(&dns, 223, 5, 5, 5);
+    dns_setserver(0, &dns);
+    IP_ADDR4(&dns, 8, 8, 8, 8);
+    dns_setserver(1, &dns);
+    IP_ADDR6_HOST(&dns, 0x24003200, 0, 0, 1);
+    dns_setserver(2, &dns);
+    IP_ADDR6_HOST(&dns, 0x20014860, 0x48600000, 0, 0x00008888);
+    dns_setserver(3, &dns);
 
-    esp_netif_dns_info_t dns_v6 = { .ip = ESP_IP6ADDR_INIT(0x24003200, 0, 0, 1) };
-    esp_netif_set_dns_info(s_sta_netif, ESP_NETIF_DNS_BACKUP, &dns_v6);
-
-    notify_status("DNS set: IPv4 223.5.5.5, IPv6 2400:3200::1");
+    notify_status("DNS: 223.5.5.5, 8.8.8.8, 2400:3200::1, "
+                  "2001:4860:4860::8888");
 }
 
 void enable_nat() {
