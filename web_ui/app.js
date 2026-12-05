@@ -117,7 +117,9 @@
     }
 
     function refreshLocalizedLists() {
+        updateChatTitle();
         renderChatList();
+        renderAiProfiles();
         loadWifiList();
         updateWifiStatus();
     }
@@ -137,6 +139,7 @@
 
     async function apiGet(path) {
         const res = await fetch(path);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
     }
 
@@ -146,6 +149,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body)
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
     }
 
@@ -155,7 +159,7 @@
             addLog(t(res.success ? successKey : errorKey), res.success ? type : 'error');
             return res.success;
         } catch (e) {
-            addLog(t(errorKey), 'error');
+            addLog(t(errorKey) + (e.message ? `: ${e.message}` : ''), 'error');
             return false;
         }
     }
@@ -164,7 +168,7 @@
         try {
             setter(await apiGet(path));
         } catch (e) {
-            addLog(t(errorKey), 'error');
+            addLog(t(errorKey) + (e.message ? `: ${e.message}` : ''), 'error');
         }
     }
 
@@ -234,7 +238,7 @@
     }
 
     function updateChatTitle() {
-        chatTitle.textContent = (currentChatId && chats[currentChatId]) ? chats[currentChatId].title : t('chat.sidebar_title');
+        chatTitle.textContent = (currentChatId && chats[currentChatId]?.title) || t('chat.sidebar_title');
     }
 
     function renderChatList() {
@@ -242,7 +246,7 @@
         Object.keys(chats).forEach(id => {
             const item = document.createElement('div');
             item.className = `chat-item ${id === currentChatId ? 'active' : ''}`;
-            item.innerHTML = `<span class="chat-name">${escapeHtml(chats[id].title)}</span><div class="chat-actions"><button class="btn-rename" title="${t('chat.rename_title')}">✎</button><button class="btn-delete" title="${t('wifi.delete')}">✕</button></div>`;
+            item.innerHTML = `<span class="chat-name">${escapeHtml(chats[id].title || '')}</span><div class="chat-actions"><button class="btn-rename" title="${t('chat.rename_title')}">✎</button><button class="btn-delete" title="${t('wifi.delete')}">✕</button></div>`;
             item.querySelector('.chat-name').addEventListener('click', () => { loadChat(id); closeDrawer(); });
             item.querySelector('.btn-rename').addEventListener('click', (e) => { e.stopPropagation(); renameChat(id); });
             item.querySelector('.btn-delete').addEventListener('click', (e) => { e.stopPropagation(); deleteChat(id); });
@@ -252,30 +256,34 @@
 
     function renderMessages() {
         chatMessages.innerHTML = '';
-        if (!currentChatId || !chats[currentChatId]) return;
+        if (!currentChatId || !chats[currentChatId] || !Array.isArray(chats[currentChatId].messages)) return;
         chats[currentChatId].messages.forEach(msg => addMessageToDOM(msg.text, msg.sender, msg.time, false));
     }
 
-    function addMessageToDOM(text, sender, time, save = true) {
+    function addMessageToDOM(text, sender, time, record = true) {
+        const stamp = time || getTimeString();
         const msg = document.createElement('div');
         msg.className = `message ${sender}`;
-        msg.innerHTML = `<div class="message-bubble">${escapeHtml(text)}</div><div class="message-time">${time || getTimeString()}</div>`;
+        msg.innerHTML = `<div class="message-bubble">${escapeHtml(text)}</div><div class="message-time">${escapeHtml(stamp)}</div>`;
         chatMessages.appendChild(msg);
         chatMessages.scrollTop = chatMessages.scrollHeight;
 
-        if (save && currentChatId) {
-            chats[currentChatId].messages.push({ text, sender, time: time || getTimeString() });
-            saveCurrentChat();
+        if (record && currentChatId && chats[currentChatId]) {
+            chats[currentChatId].messages.push({ text, sender, time: stamp });
+        }
+    }
+
+    async function saveChat(id) {
+        if (!id || !chats[id] || !Array.isArray(chats[id].messages)) return;
+        try {
+            await apiPost('/api/chat/save', { id, title: chats[id].title, messages: chats[id].messages });
+        } catch (e) {
+            addLog(t('logs.load_chat_failed'), 'error');
         }
     }
 
     async function saveCurrentChat() {
-        if (!currentChatId) return;
-        try {
-            await apiPost('/api/chat/save', { id: currentChatId, title: chats[currentChatId].title, messages: chats[currentChatId].messages });
-        } catch (e) {
-            addLog(t('logs.load_chat_failed'), 'error');
-        }
+        if (currentChatId) await saveChat(currentChatId);
     }
 
     async function createChat() {
@@ -289,9 +297,12 @@
     }
 
     async function loadChat(id) {
+        if (!chats[id]) {
+            chats[id] = { title: `${t('chat.new_title')} ${id.slice(0, 4)}`, messages: [] };
+        }
         currentChatId = id;
         try {
-            const data = await apiGet(`/api/chat/get?id=${id}`);
+            const data = await apiGet(`/api/chat/get?id=${encodeURIComponent(id)}`);
             if (data && Array.isArray(data.messages)) {
                 chats[id].title = data.title || chats[id].title;
                 chats[id].messages = data.messages;
@@ -303,6 +314,7 @@
         } catch (e) {
             addLog(t('logs.load_chat_failed'), 'error');
         }
+        if (currentChatId !== id) return;
         updateChatTitle();
         renderChatList();
         renderMessages();
@@ -310,7 +322,9 @@
 
     async function deleteChat(id) {
         if (!confirm(t('logs.delete_confirm'))) return;
-        if ((await apiPost('/api/chat/delete', { id })).success) {
+        try {
+            const res = await apiPost('/api/chat/delete', { id });
+            if (!res.success) return;
             delete chats[id];
             if (currentChatId === id) {
                 const ids = Object.keys(chats);
@@ -325,11 +339,14 @@
                 renderChatList();
             }
             addLog(t('logs.chat_deleted'));
+        } catch (e) {
+            addLog(t('logs.load_chat_failed'), 'error');
         }
     }
 
     async function renameChat(id) {
-        const newName = prompt(t('chat.rename_placeholder'), chats[id]?.title || '');
+        if (!chats[id]) return;
+        const newName = prompt(t('chat.rename_placeholder'), chats[id].title || '');
         if (newName === null) return;
         const trimmed = newName.trim();
         if (!trimmed) return;
@@ -381,15 +398,17 @@
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
-    function buildMessagesForAPI() {
+    function buildMessagesForAPI(chatId) {
         const messages = [];
         const active = aiProfiles.find(p => p.id === aiActiveId);
         const personality = active ? active.personality : '';
         if (personality) messages.push({ role: 'system', content: personality });
-        chats[currentChatId].messages.forEach(m => {
-            if (m.sender === 'user') messages.push({ role: 'user', content: m.text });
-            else if (m.sender === 'bot') messages.push({ role: 'assistant', content: m.text });
-        });
+        if (chats[chatId] && Array.isArray(chats[chatId].messages)) {
+            chats[chatId].messages.forEach(m => {
+                if (m.sender === 'user') messages.push({ role: 'user', content: m.text });
+                else if (m.sender === 'bot') messages.push({ role: 'assistant', content: m.text });
+            });
+        }
         return messages;
     }
 
@@ -397,25 +416,32 @@
         if (chatSend.disabled) return;
         const text = chatInput.value.trim();
         if (!text) return;
+        chatSend.disabled = true;
         if (!currentChatId) await createChat();
-        if (!currentChatId) return;
+        if (!currentChatId) {
+            chatSend.disabled = false;
+            return;
+        }
+        const chatId = currentChatId;
         addMessageToDOM(text, 'user');
         chatInput.value = '';
         addLog(t('logs.send_msg'));
 
         if (aiProfiles.length === 0 || !aiActiveId) {
             addMessageToDOM(t('chat.no_model'), 'bot');
+            await saveChat(chatId);
+            chatSend.disabled = false;
             return;
         }
 
-        chatSend.disabled = true;
         const bubble = addStreamingMessageToDOM();
+        await saveChat(chatId);
 
         try {
             const response = await fetch('/api/chat/stream', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: currentChatId, messages: buildMessagesForAPI() })
+                body: JSON.stringify({ id: chatId, messages: buildMessagesForAPI(chatId) })
             });
             if (!response.ok) {
                 const detail = (await response.text()).trim();
@@ -450,18 +476,24 @@
                 }
             }
 
-            bubble.parentElement.classList.remove('streaming');
+            if (bubble.parentElement) bubble.parentElement.classList.remove('streaming');
             const reply = fullReply || t('chat.empty_reply');
             bubble.textContent = reply;
-            chats[currentChatId].messages.push({ text: reply, sender: 'bot', time: getTimeString() });
-            await saveCurrentChat();
+            if (chats[chatId]) {
+                chats[chatId].messages.push({ text: reply, sender: 'bot', time: getTimeString() });
+                await saveChat(chatId);
+                if (currentChatId === chatId) renderMessages();
+            }
         } catch (e) {
             const detail = e && e.message ? e.message : '';
             const errorText = detail ? `${t('chat.request_failed')}\n${detail}` : t('chat.request_failed');
-            bubble.parentElement.classList.remove('streaming');
+            if (bubble.parentElement) bubble.parentElement.classList.remove('streaming');
             bubble.textContent = errorText;
-            chats[currentChatId].messages.push({ text: errorText, sender: 'bot', time: getTimeString() });
-            await saveCurrentChat();
+            if (chats[chatId]) {
+                chats[chatId].messages.push({ text: errorText, sender: 'bot', time: getTimeString() });
+                await saveChat(chatId);
+                if (currentChatId === chatId) renderMessages();
+            }
             addLog('AI stream failed: ' + detail, 'error');
         } finally {
             chatSend.disabled = false;
@@ -577,14 +609,9 @@
     let aiActiveId = '';
     let editingProfileId = '';
 
-    function maskKey(key) {
-        if (!key || key.length <= 12) return key;
-        return key.slice(0, 6) + '*'.repeat(10) + key.slice(-5);
-    }
-
     async function loadAiProfiles() {
         await loadConfig('/api/ai/profiles', data => {
-            aiProfiles = data.profiles || [];
+            aiProfiles = Array.isArray(data.profiles) ? data.profiles : [];
             aiActiveId = data.active || (aiProfiles[0]?.id || '');
             if (!aiProfiles.some(p => p.id === aiActiveId)) aiActiveId = aiProfiles[0]?.id || '';
             renderAiProfiles();
@@ -634,6 +661,7 @@
 
     function renderAiProfiles() {
         aiProfilesEl.innerHTML = '';
+        if (!Array.isArray(aiProfiles)) aiProfiles = [];
         if (aiProfiles.length === 0) {
             aiProfilesEl.innerHTML = `<div class="wifi-empty">${t('settings.ai.empty_profiles')}</div>`;
             return;
@@ -654,12 +682,15 @@
 
     async function deleteProfile(id) {
         if (!confirm(t('settings.ai.delete_confirm'))) return;
-        if ((await apiPost('/api/ai/profiles/delete', { id })).success) {
+        try {
+            const res = await apiPost('/api/ai/profiles/delete', { id });
+            if (!res.success) return;
             aiProfiles = aiProfiles.filter(p => p.id !== id);
             if (editingProfileId === id) resetProfileForm();
             if (aiActiveId === id) aiActiveId = aiProfiles[0]?.id || '';
             renderAiProfiles();
-            if (aiActiveId) await setActiveProfile(aiActiveId);
+        } catch (e) {
+            addLog(t('logs.ai_save_failed'), 'error');
         }
     }
 
@@ -749,7 +780,7 @@
     const metricFlashBar = document.getElementById('metric-flash-bar');
 
     function updateProgressBar(bar, percent) {
-        if (!bar) return;
+        if (!bar || typeof percent !== 'number') return;
         bar.style.width = Math.min(100, Math.max(0, percent)) + '%';
         bar.classList.remove('warning', 'danger');
         if (percent >= 90) bar.classList.add('danger');
@@ -757,7 +788,7 @@
     }
 
     function updateTempBar(bar, celsius) {
-        if (!bar) return;
+        if (!bar || typeof celsius !== 'number') return;
         const pct = Math.min(100, Math.max(0, celsius));
         bar.style.width = pct + '%';
         bar.classList.remove('warning', 'danger');
@@ -809,6 +840,7 @@
     const wifiConnectionState = document.getElementById('wifi-connection-state');
     const baiduPingState = document.getElementById('baidu-ping-state');
     const googlePingState = document.getElementById('google-ping-state');
+    const statusDot = document.querySelector('.status-dot');
 
     let lastStatus = {};
     let apLoaded = false;
@@ -837,8 +869,7 @@
         }
         setPingState(baiduPingState, connected ? lastStatus.baidu_ping : 0);
         setPingState(googlePingState, connected ? lastStatus.google_ping : 0);
-        const dot = document.querySelector('.status-dot');
-        if (dot) dot.classList.toggle('offline', !connected);
+        if (statusDot) statusDot.classList.toggle('offline', !connected);
     }
 
     async function loadStatus() {
@@ -899,6 +930,16 @@
 
     document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => setLanguage(btn.dataset.lang)));
 
+    async function pollStatus() {
+        await loadStatus();
+        setTimeout(pollStatus, 5000);
+    }
+
+    async function pollSystemStatus() {
+        await loadSystemStatus();
+        setTimeout(pollSystemStatus, 3000);
+    }
+
     async function init() {
         await loadStatus();
         addLog(t('logs.ui_loaded'));
@@ -908,8 +949,8 @@
         await loadRgbConfig();
         await loadWifiList();
         await loadChatList();
-        setInterval(loadStatus, 5000);
-        setInterval(loadSystemStatus, 3000);
+        setTimeout(pollStatus, 5000);
+        setTimeout(pollSystemStatus, 3000);
     }
 
     init();

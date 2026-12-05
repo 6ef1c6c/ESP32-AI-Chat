@@ -19,7 +19,6 @@ bool init();
 void register_callbacks(OnStatusChange status_cb);
 bool start_ap(const storage::APConfig& cfg);
 bool connect_sta(const std::string& ssid, const std::string& password);
-void disconnect_sta();
 std::vector<ScannedAP> scan_networks();
 bool is_sta_connected();
 std::string get_sta_ip();

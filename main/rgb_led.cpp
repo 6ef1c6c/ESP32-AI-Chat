@@ -80,6 +80,7 @@ static bool create_strip(int pin) {
 
     if (led_strip_new_rmt_device(&strip_config, &rmt_config, &s_strip) != ESP_OK) {
         ESP_LOGE(TAG, "Failed to create LED strip on pin %d", pin);
+        s_strip = nullptr;
         s_current_pin = -1;
         return false;
     }
@@ -101,7 +102,10 @@ static void stop_task() {
 
 static void start_task() {
     s_running = true;
-    xTaskCreate(rgb_task, "rgb_task", 2048, nullptr, 5, &s_task);
+    if (xTaskCreate(rgb_task, "rgb_task", 2048, nullptr, 5, &s_task) != pdPASS) {
+        s_task = nullptr;
+        ESP_LOGE(TAG, "Failed to create RGB task");
+    }
 }
 
 static void restart_task() {
@@ -123,8 +127,7 @@ void set_config(const RGBConfig& cfg) {
     s_config = cfg;
     if (cfg.pin != s_current_pin) {
         stop_task();
-        create_strip(cfg.pin);
-        start_task();
+        if (create_strip(cfg.pin)) start_task();
     }
 }
 

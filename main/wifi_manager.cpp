@@ -95,6 +95,10 @@ bool init() {
 
     s_sta_netif = esp_netif_create_default_wifi_sta();
     s_ap_netif = esp_netif_create_default_wifi_ap();
+    if (!s_sta_netif || !s_ap_netif) {
+        notify_status("Network interface create failed");
+        return false;
+    }
 
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
@@ -109,6 +113,7 @@ bool init() {
     ESP_ERROR_CHECK(esp_wifi_start());
 
     s_scan_lock = xSemaphoreCreateMutex();
+    if (!s_scan_lock) notify_status("Scan lock create failed");
     if (xTaskCreate(reconnect_task, "wifi_reconnect", 4096, nullptr, 5, nullptr) != pdPASS) {
         notify_status("Reconnect task create failed");
     }
@@ -212,12 +217,13 @@ static std::vector<wifi_ap_record_t> do_scan(bool announce = true) {
     uint16_t num = 0;
     esp_wifi_scan_get_ap_num(&num);
     if (num == 0) {
-        esp_wifi_scan_get_ap_records(&num, nullptr);
+        esp_wifi_clear_ap_list();
         return {};
     }
 
     std::vector<wifi_ap_record_t> records(num);
     if (esp_wifi_scan_get_ap_records(&num, records.data()) != ESP_OK) {
+        esp_wifi_clear_ap_list();
         return {};
     }
     return records;
@@ -241,11 +247,6 @@ std::vector<ScannedAP> scan_networks() {
     std::sort(result.begin(), result.end(), [](const ScannedAP& a, const ScannedAP& b) { return a.rssi > b.rssi; });
     notify_status("WiFi scan found " + std::to_string(result.size()) + " networks");
     return result;
-}
-
-void disconnect_sta() {
-    esp_wifi_disconnect();
-    s_sta_connected = false;
 }
 
 static bool try_connect_saved(const std::vector<storage::WiFiCredential>& saved) {
@@ -452,6 +453,8 @@ static void run_ping(const char* host, bool is_baidu) {
     }
     if (esp_ping_start(ctx->handle) != ESP_OK) {
         set_ping_status(is_baidu, 0);
+        esp_ping_delete_session(ctx->handle);
+        delete ctx;
     }
 }
 

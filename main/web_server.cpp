@@ -9,9 +9,10 @@
 #include "esp_crt_bundle.h"
 #include "esp_system.h"
 #include "cJSON.h"
-#include <string>
-#include <cstring>
 #include <algorithm>
+#include <cstdint>
+#include <cstring>
+#include <string>
 
 static const char* TAG = "web_server";
 
@@ -120,7 +121,8 @@ static esp_err_t api_lang_set(httpd_req_t* req) {
     if (!root) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid JSON");
 
     cJSON* lang = cJSON_GetObjectItem(root, "language");
-    bool ok = (lang && cJSON_IsString(lang)) && (lang->valuestring == std::string("zh") || lang->valuestring == std::string("en"));
+    bool ok = cJSON_IsString(lang) &&
+              (strcmp(lang->valuestring, "zh") == 0 || strcmp(lang->valuestring, "en") == 0);
     if (ok) {
         ok = storage::save_language(lang->valuestring);
         if (ok) log("Language switched: " + std::string(lang->valuestring));
@@ -558,8 +560,8 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
     cJSON_AddBoolToObject(body, "stream", true);
     char* post_data = cJSON_PrintUnformatted(body);
     cJSON_Delete(body);
+    cJSON_Delete(root);
     if (!post_data) {
-        cJSON_Delete(root);
         return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "JSON encode failed");
     }
 
@@ -577,11 +579,11 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
     esp_http_client_handle_t client = esp_http_client_init(&client_cfg);
     if (!client) {
         free(post_data);
-        cJSON_Delete(root);
         return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "HTTP client init failed");
     }
 
     esp_http_client_set_header(client, "Content-Type", "application/json");
+    esp_http_client_set_header(client, "Accept", "text/event-stream");
     esp_http_client_set_header(client, "Authorization", auth_header.c_str());
 
     esp_err_t err = esp_http_client_open(client, post_len);
@@ -595,7 +597,6 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
         }
         ESP_LOGE(TAG, "%s", msg.c_str());
         free(post_data);
-        cJSON_Delete(root);
         esp_http_client_cleanup(client);
         return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, msg.c_str());
     }
@@ -605,13 +606,21 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
         std::string msg = "AI request send failed: " + std::to_string(written) + "/" + std::to_string(post_len);
         ESP_LOGE(TAG, "%s", msg.c_str());
         free(post_data);
-        cJSON_Delete(root);
         esp_http_client_close(client);
         esp_http_client_cleanup(client);
         return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, msg.c_str());
     }
 
-    esp_http_client_fetch_headers(client);
+    int64_t content_length = esp_http_client_fetch_headers(client);
+    if (content_length < 0) {
+        std::string msg = "AI response header read failed";
+        ESP_LOGE(TAG, "%s", msg.c_str());
+        free(post_data);
+        esp_http_client_close(client);
+        esp_http_client_cleanup(client);
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, msg.c_str());
+    }
+
     int status = esp_http_client_get_status_code(client);
     if (status != 200) {
         char err_body[257] = {};
@@ -624,7 +633,6 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
         }
         ESP_LOGE(TAG, "%s", msg.c_str());
         free(post_data);
-        cJSON_Delete(root);
         esp_http_client_close(client);
         esp_http_client_cleanup(client);
         return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, msg.c_str());
@@ -638,9 +646,10 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
 
     char buffer[512];
     std::string line_buffer;
+    bool client_gone = false;
     int read_len;
 
-    while ((read_len = esp_http_client_read(client, buffer, sizeof(buffer) - 1)) > 0) {
+    while (!client_gone && (read_len = esp_http_client_read(client, buffer, sizeof(buffer) - 1)) > 0) {
         buffer[read_len] = '\0';
         line_buffer += buffer;
         if (line_buffer.size() > 8192) line_buffer.clear();
@@ -654,7 +663,10 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
             if (line.substr(0, 6) == "data: ") {
                 std::string data = line.substr(6);
                 if (data == "[DONE]") {
-                    httpd_resp_sendstr_chunk(req, "data: [DONE]\n\n");
+                    if (httpd_resp_sendstr_chunk(req, "data: [DONE]\n\n") != ESP_OK) {
+                        client_gone = true;
+                        break;
+                    }
                     continue;
                 }
 
@@ -674,7 +686,7 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
                                     cJSON_Delete(out);
                                     if (out_str) {
                                         std::string sse = "data: " + std::string(out_str) + "\n\n";
-                                        httpd_resp_sendstr_chunk(req, sse.c_str());
+                                        if (httpd_resp_sendstr_chunk(req, sse.c_str()) != ESP_OK) client_gone = true;
                                         free(out_str);
                                     }
                                 }
@@ -684,12 +696,12 @@ static esp_err_t api_chat_stream(httpd_req_t* req) {
                     cJSON_Delete(chunk);
                 }
             }
+            if (client_gone) break;
         }
     }
 
     httpd_resp_sendstr_chunk(req, nullptr);
     free(post_data);
-    cJSON_Delete(root);
     esp_http_client_close(client);
     esp_http_client_cleanup(client);
     return ESP_OK;
@@ -741,11 +753,15 @@ bool start(LogCallback log_cb) {
     }
 
     for (const auto& r : routes) {
-        httpd_register_uri_handler(s_server, &r);
+        if (httpd_register_uri_handler(s_server, &r) != ESP_OK) {
+            ESP_LOGW(TAG, "Failed to register route: %s", r.uri);
+        }
     }
 
     httpd_uri_t options_uri = { "*", HTTP_OPTIONS, handler_options, nullptr };
-    httpd_register_uri_handler(s_server, &options_uri);
+    if (httpd_register_uri_handler(s_server, &options_uri) != ESP_OK) {
+        ESP_LOGW(TAG, "Failed to register OPTIONS route");
+    }
 
     log("Web server started");
     return true;

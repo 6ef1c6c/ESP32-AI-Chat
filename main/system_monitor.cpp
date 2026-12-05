@@ -18,6 +18,7 @@ void init() {
         return;
     }
     if (temperature_sensor_enable(s_temp_sensor) != ESP_OK) {
+        temperature_sensor_uninstall(s_temp_sensor);
         s_temp_sensor = nullptr;
     }
 }
@@ -29,6 +30,7 @@ SystemStatus get_status() {
     status.mem_free = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
     if (status.mem_total > 0) {
         status.mem_percent = ((float)(status.mem_total - status.mem_free) * 100.0f) / (float)status.mem_total;
+        if (status.mem_percent > 100.0f) status.mem_percent = 100.0f;
     }
 
     if (s_temp_sensor) {
@@ -51,9 +53,10 @@ SystemStatus get_status() {
     status.flash_used = s_flash_used;
     if (s_flash_total > 0) {
         status.flash_percent = ((float)s_flash_used * 100.0f) / (float)s_flash_total;
+        if (status.flash_percent > 100.0f) status.flash_percent = 100.0f;
     }
 
     return status;
 }
 
-} // namespace monitor
+}
