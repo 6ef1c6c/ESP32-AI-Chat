@@ -945,12 +945,14 @@
     async function init() {
         await loadStatus();
         addLog(t('logs.ui_loaded'));
-        await loadSystemStatus();
-        await loadAiProfiles();
-        await loadLogLevel();
-        await loadRgbConfig();
-        await loadWifiList();
-        await loadChatList();
+        await Promise.all([
+            loadSystemStatus(),
+            loadAiProfiles(),
+            loadLogLevel(),
+            loadRgbConfig(),
+            loadWifiList(),
+            loadChatList()
+        ]);
         setTimeout(pollStatus, 5000);
         setTimeout(pollSystemStatus, 3000);
     }

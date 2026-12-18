@@ -11,6 +11,7 @@
 #include "cJSON.h"
 #include <algorithm>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <string>
 
@@ -18,10 +19,16 @@ static const char* TAG = "web_server";
 
 extern const char _binary_index_html_start[];
 extern const char _binary_index_html_end[];
+extern const char _binary_index_html_gz_start[];
+extern const char _binary_index_html_gz_end[];
 extern const char _binary_style_css_start[];
 extern const char _binary_style_css_end[];
+extern const char _binary_style_css_gz_start[];
+extern const char _binary_style_css_gz_end[];
 extern const char _binary_app_js_start[];
 extern const char _binary_app_js_end[];
+extern const char _binary_app_js_gz_start[];
+extern const char _binary_app_js_gz_end[];
 
 static httpd_handle_t s_server = nullptr;
 static web::LogCallback s_log_cb = nullptr;
@@ -74,20 +81,61 @@ static cJSON* get_json_body(httpd_req_t* req) {
     return body.empty() ? nullptr : cJSON_Parse(body.c_str());
 }
 
-static esp_err_t serve_embedded(httpd_req_t* req, const char* start, const char* end, const char* ctype) {
-    return send_response(req, ctype, start, end - start);
+static uint32_t hash_bytes(const char* data, size_t len) {
+    uint32_t hash = 2166136261u;
+    for (size_t i = 0; i < len; i++) {
+        hash ^= static_cast<uint8_t>(data[i]);
+        hash *= 16777619u;
+    }
+    return hash;
+}
+
+static esp_err_t serve_embedded(httpd_req_t* req,
+                                const char* start, const char* end,
+                                const char* gz_start, const char* gz_end,
+                                const char* ctype) {
+    char accept_encoding[128] = {};
+    bool use_gzip = httpd_req_get_hdr_value_str(req, "Accept-Encoding", accept_encoding, sizeof(accept_encoding)) == ESP_OK &&
+                    strstr(accept_encoding, "gzip") != nullptr;
+    const char* data = use_gzip ? gz_start : start;
+    size_t len = use_gzip ? static_cast<size_t>(gz_end - gz_start) : static_cast<size_t>(end - start);
+
+    char etag[48];
+    snprintf(etag, sizeof(etag), "\"%u-%08x%s\"", static_cast<unsigned>(len),
+             static_cast<unsigned>(hash_bytes(data, len)), use_gzip ? "-gz" : "");
+
+    httpd_resp_set_hdr(req, "ETag", etag);
+    httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
+    httpd_resp_set_hdr(req, "Vary", "Accept-Encoding");
+
+    char if_none_match[64] = {};
+    if (httpd_req_get_hdr_value_str(req, "If-None-Match", if_none_match, sizeof(if_none_match)) == ESP_OK &&
+        strcmp(if_none_match, etag) == 0) {
+        httpd_resp_set_status(req, "304 Not Modified");
+        return httpd_resp_send(req, nullptr, 0);
+    }
+
+    httpd_resp_set_type(req, ctype);
+    if (use_gzip) httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
+    return httpd_resp_send(req, data, len);
 }
 
 static esp_err_t handler_index(httpd_req_t* req) {
-    return serve_embedded(req, _binary_index_html_start, _binary_index_html_end, "text/html");
+    return serve_embedded(req, _binary_index_html_start, _binary_index_html_end,
+                          _binary_index_html_gz_start, _binary_index_html_gz_end,
+                          "text/html; charset=utf-8");
 }
 
 static esp_err_t handler_css(httpd_req_t* req) {
-    return serve_embedded(req, _binary_style_css_start, _binary_style_css_end, "text/css");
+    return serve_embedded(req, _binary_style_css_start, _binary_style_css_end,
+                          _binary_style_css_gz_start, _binary_style_css_gz_end,
+                          "text/css; charset=utf-8");
 }
 
 static esp_err_t handler_js(httpd_req_t* req) {
-    return serve_embedded(req, _binary_app_js_start, _binary_app_js_end, "application/javascript");
+    return serve_embedded(req, _binary_app_js_start, _binary_app_js_end,
+                          _binary_app_js_gz_start, _binary_app_js_gz_end,
+                          "application/javascript; charset=utf-8");
 }
 
 static esp_err_t handler_options(httpd_req_t* req) {

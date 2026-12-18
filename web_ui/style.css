@@ -13,11 +13,9 @@
     --text-tertiary: #8a92a2;
     --glass-border: rgba(255, 255, 255, 0.56);
     --glass-shadow: 0 22px 55px rgba(24, 40, 96, 0.17), 0 7px 24px rgba(52, 130, 255, 0.09);
-    --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(255, 255, 255, 0.26), inset 0 0 26px rgba(255, 255, 255, 0.1);
-    --glass-blur: blur(34px) saturate(220%) brightness(1.12) contrast(1.03);
+    --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 0 rgba(255, 255, 255, 0.26), inset 1px 0 0 rgba(160, 220, 255, 0.32), inset -1px 0 0 rgba(255, 180, 230, 0.28);
     --panel-gradient: radial-gradient(120% 95% at 12% 0%, rgba(255, 255, 255, 0.42), transparent 50%), linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.2) 45%, rgba(255, 255, 255, 0.12) 100%);
     --bar-gradient: radial-gradient(120% 100% at 10% 0%, rgba(255, 255, 255, 0.48), transparent 48%), linear-gradient(135deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.15) 48%, rgba(255, 255, 255, 0.1));
-    --rim-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(150, 214, 255, 0.6) 24%, rgba(255, 255, 255, 0.16) 46%, rgba(255, 176, 230, 0.5) 72%, rgba(255, 255, 255, 0.85) 100%);
     --field-bg: rgba(255, 255, 255, 0.32);
     --field-border: rgba(255, 255, 255, 0.62);
     --hairline: rgba(20, 40, 90, 0.07);
@@ -45,40 +43,15 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
     color: var(--text-primary);
     background:
-        radial-gradient(120% 95% at 8% 0%, #e7f1ff 0%, transparent 54%),
-        radial-gradient(110% 95% at 96% 6%, #ffe5f4 0%, transparent 52%),
-        radial-gradient(100% 90% at 50% 100%, #e4f7ff 0%, transparent 55%),
+        radial-gradient(circle at 16% 18%, rgba(47, 128, 255, 0.5) 0%, transparent 34%),
+        radial-gradient(circle at 86% 12%, rgba(255, 105, 180, 0.42) 0%, transparent 32%),
+        radial-gradient(circle at 80% 84%, rgba(52, 210, 255, 0.44) 0%, transparent 36%),
+        radial-gradient(circle at 18% 86%, rgba(140, 100, 255, 0.42) 0%, transparent 34%),
+        radial-gradient(circle at 52% 48%, rgba(90, 240, 200, 0.3) 0%, transparent 30%),
         linear-gradient(160deg, #eef5ff 0%, #edf0ff 42%, #fdebf6 100%);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-}
-
-body::before {
-    content: "";
-    position: fixed;
-    inset: -25%;
-    z-index: 0;
-    pointer-events: none;
-    background:
-        radial-gradient(circle at 14% 22%, rgba(47, 128, 255, 0.6) 0%, transparent 32%),
-        radial-gradient(circle at 86% 12%, rgba(255, 105, 180, 0.5) 0%, transparent 30%),
-        radial-gradient(circle at 78% 82%, rgba(52, 210, 255, 0.52) 0%, transparent 34%),
-        radial-gradient(circle at 18% 86%, rgba(140, 100, 255, 0.5) 0%, transparent 32%),
-        radial-gradient(circle at 52% 48%, rgba(90, 240, 200, 0.38) 0%, transparent 28%);
-    filter: blur(58px) saturate(135%);
-    animation: meshFlow 18s ease-in-out infinite alternate;
-}
-
-body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background:
-        radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.5), transparent 55%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02) 42%, rgba(255, 255, 255, 0.12));
 }
 
 button {
@@ -109,37 +82,12 @@ textarea:focus-visible {
 
 .glass, .glass-card, .glass-header, .bottom-bar, .chat-input-area, .chat-drawer, .wifi-item, .chat-item, .ai-profile-item, .log-item, .wifi-status, .lang-switcher, .radio-group {
     background: var(--panel-gradient);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow), var(--glass-inset);
-    corner-shape: squircle;
 }
 
 .wifi-item, .chat-item, .ai-profile-item, .log-item, .wifi-status, .lang-switcher, .radio-group {
     position: relative;
-}
-
-@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
-    .glass-card::after, .glass-header::after, .bottom-bar::after, .chat-input-area::after, .chat-drawer::after, .wifi-item::after, .chat-item::after, .ai-profile-item::after, .log-item::after, .wifi-status::after, .lang-switcher::after, .radio-group::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        padding: 1px;
-        border-radius: inherit;
-        background: var(--rim-gradient);
-        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-        -webkit-mask-composite: xor;
-        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-        mask-composite: exclude;
-        opacity: 0.88;
-        pointer-events: none;
-    }
-
-    .glass-header::after, .bottom-bar::after, .chat-input-area::after, .chat-drawer::after {
-        background-size: 220% 220%;
-        animation: rimFlow 9s ease-in-out infinite alternate;
-    }
 }
 
 .glass-header {
@@ -158,8 +106,8 @@ textarea:focus-visible {
     gap: 6px;
     padding: 0 10px;
     background: var(--bar-gradient);
-    -webkit-backdrop-filter: blur(38px) saturate(230%) brightness(1.14) contrast(1.04);
-    backdrop-filter: blur(38px) saturate(230%) brightness(1.14) contrast(1.04);
+    -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(1.08);
+    backdrop-filter: blur(24px) saturate(180%) brightness(1.08);
     box-shadow: 0 18px 46px rgba(24, 40, 96, 0.18), 0 6px 20px rgba(52, 130, 255, 0.12), var(--glass-inset);
     overflow: hidden;
 }
@@ -183,8 +131,6 @@ textarea:focus-visible {
     border-color: rgba(255, 255, 255, 0.5);
     background: rgba(255, 255, 255, 0.26);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 12px rgba(31, 48, 96, 0.08);
-    -webkit-backdrop-filter: blur(12px) saturate(170%);
-    backdrop-filter: blur(12px) saturate(170%);
 }
 
 .header-content {
@@ -358,8 +304,6 @@ textarea:focus-visible {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.38));
     color: var(--accent);
     box-shadow: 0 4px 14px rgba(31, 48, 96, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(255, 255, 255, 0.3);
-    -webkit-backdrop-filter: blur(12px) saturate(180%);
-    backdrop-filter: blur(12px) saturate(180%);
 }
 
 .lang-btn:active {
@@ -426,8 +370,6 @@ textarea:focus-visible {
     padding: 2px 14px;
     border-radius: 20px;
     background: rgba(255, 255, 255, 0.18);
-    -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.06);
-    backdrop-filter: blur(24px) saturate(190%) brightness(1.06);
     border-color: rgba(255, 255, 255, 0.48);
     box-shadow: 0 6px 18px rgba(24, 40, 96, 0.06), var(--glass-inset);
 }
@@ -495,10 +437,7 @@ textarea:focus-visible {
     font-size: 16px;
     padding: 11px 14px;
     box-shadow: inset 0 1px 2px rgba(30, 45, 90, 0.05), 0 1px 0 rgba(255, 255, 255, 0.55);
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
-    backdrop-filter: blur(14px) saturate(160%);
     transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
-    corner-shape: squircle;
 }
 
 .input-item input::placeholder,
@@ -545,10 +484,7 @@ textarea:focus-visible {
     justify-content: center;
     cursor: pointer;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
     transition: var(--transition);
-    corner-shape: squircle;
 }
 
 .btn-toggle-key:active {
@@ -569,7 +505,6 @@ textarea:focus-visible {
     font-weight: 700;
     cursor: pointer;
     transition: transform 0.18s ease, box-shadow var(--transition), background var(--transition), opacity var(--transition);
-    corner-shape: squircle;
 }
 
 .btn-primary {
@@ -584,8 +519,6 @@ textarea:focus-visible {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.64), rgba(255, 255, 255, 0.32));
     color: var(--text-primary);
     box-shadow: 0 8px 20px rgba(31, 48, 96, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
-    backdrop-filter: blur(16px) saturate(160%);
 }
 
 .btn-secondary:disabled {
@@ -631,8 +564,6 @@ textarea:focus-visible {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.16));
     border-color: rgba(255, 255, 255, 0.5);
     box-shadow: 0 6px 18px rgba(24, 40, 96, 0.06), var(--glass-inset);
-    -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
-    backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
     transition: var(--transition);
 }
 
@@ -672,7 +603,6 @@ textarea:focus-visible {
     line-height: 1;
     cursor: pointer;
     transition: var(--transition);
-    corner-shape: squircle;
 }
 
 .wifi-actions .btn-connect {
@@ -737,8 +667,6 @@ textarea:focus-visible {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.16));
     border-color: rgba(255, 255, 255, 0.5);
     box-shadow: 0 6px 18px rgba(24, 40, 96, 0.06), var(--glass-inset);
-    -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
-    backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
     transition: var(--transition);
 }
 
@@ -789,7 +717,6 @@ textarea:focus-visible {
     font-weight: 650;
     cursor: pointer;
     transition: var(--transition);
-    corner-shape: squircle;
 }
 
 .ai-profile-actions button:active {
@@ -820,8 +747,6 @@ textarea:focus-visible {
     background: rgba(255, 255, 255, 0.18);
     border-color: rgba(255, 255, 255, 0.5);
     box-shadow: inset 0 1px 2px rgba(30, 45, 90, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-    -webkit-backdrop-filter: blur(22px) saturate(185%) brightness(1.05);
-    backdrop-filter: blur(22px) saturate(185%) brightness(1.05);
 }
 
 .radio-item {
@@ -878,10 +803,7 @@ textarea:focus-visible {
     font-weight: 700;
     cursor: pointer;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
     transition: var(--transition);
-    corner-shape: squircle;
 }
 
 .rgb-btn:active {
@@ -948,7 +870,6 @@ textarea:focus-visible {
     cursor: pointer;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86), 0 3px 10px rgba(24, 40, 96, 0.06);
     transition: var(--transition);
-    corner-shape: squircle;
 }
 
 .icon-btn.menu-btn {
@@ -967,13 +888,14 @@ textarea:focus-visible {
     z-index: 220;
     width: min(300px, calc(100vw - 24px));
     padding: 18px 16px;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     gap: 14px;
     border-radius: 30px;
     background: radial-gradient(120% 100% at 10% 0%, rgba(255, 255, 255, 0.52), transparent 48%), linear-gradient(155deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.22) 55%, rgba(255, 255, 255, 0.18));
-    -webkit-backdrop-filter: blur(38px) saturate(225%) brightness(1.1) contrast(1.03);
-    backdrop-filter: blur(38px) saturate(225%) brightness(1.1) contrast(1.03);
+    -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
+    backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
     box-shadow: 18px 24px 60px rgba(24, 40, 96, 0.24), 0 8px 28px rgba(52, 130, 255, 0.12), var(--glass-inset);
     transform: translateX(calc(-100% - 24px));
     visibility: hidden;
@@ -990,8 +912,6 @@ textarea:focus-visible {
     inset: 0;
     z-index: 210;
     background: rgba(20, 30, 60, 0.16);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.3s ease, visibility 0.3s;
@@ -1046,8 +966,6 @@ textarea:focus-visible {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.15));
     border-color: rgba(255, 255, 255, 0.5);
     box-shadow: 0 6px 16px rgba(24, 40, 96, 0.05), var(--glass-inset);
-    -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
-    backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
     transition: var(--transition);
 }
 
@@ -1093,7 +1011,6 @@ textarea:focus-visible {
     line-height: 1;
     cursor: pointer;
     transition: var(--transition);
-    corner-shape: squircle;
 }
 
 .chat-actions button:active {
@@ -1166,12 +1083,9 @@ textarea:focus-visible {
 .message.bot .message-bubble {
     color: var(--text-primary);
     background: radial-gradient(120% 100% at 12% 0%, rgba(255, 255, 255, 0.5), transparent 52%), linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.24) 55%, rgba(255, 255, 255, 0.16));
-    -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.08);
-    backdrop-filter: blur(26px) saturate(210%) brightness(1.08);
     border: 1px solid rgba(255, 255, 255, 0.62);
     border-bottom-left-radius: 8px;
     box-shadow: 0 10px 26px rgba(24, 40, 96, 0.12), 0 4px 14px rgba(52, 130, 255, 0.08), var(--glass-inset);
-    corner-shape: squircle;
 }
 
 .message.user .message-bubble {
@@ -1180,7 +1094,6 @@ textarea:focus-visible {
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-bottom-right-radius: 8px;
     box-shadow: 0 12px 28px rgba(47, 125, 246, 0.32), 0 4px 14px rgba(52, 130, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-    corner-shape: squircle;
 }
 
 .message-time {
@@ -1215,9 +1128,10 @@ textarea:focus-visible {
     border-radius: 30px;
     background: var(--bar-gradient);
     border-color: rgba(255, 255, 255, 0.6);
-    -webkit-backdrop-filter: blur(38px) saturate(230%) brightness(1.14) contrast(1.04);
-    backdrop-filter: blur(38px) saturate(230%) brightness(1.14) contrast(1.04);
+    -webkit-backdrop-filter: blur(26px) saturate(185%) brightness(1.1);
+    backdrop-filter: blur(26px) saturate(185%) brightness(1.1);
     box-shadow: 0 18px 46px rgba(24, 40, 96, 0.2), 0 6px 20px rgba(52, 130, 255, 0.12), var(--glass-inset);
+    overflow: hidden;
 }
 
 .chat-input-area input {
@@ -1278,8 +1192,6 @@ textarea:focus-visible {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.16));
     border-color: rgba(255, 255, 255, 0.5);
     box-shadow: 0 6px 18px rgba(24, 40, 96, 0.06), var(--glass-inset);
-    -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
-    backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
     font-size: 13px;
     animation: fadeInUp 0.26s ease;
 }
@@ -1361,7 +1273,6 @@ textarea:focus-visible {
     color: #ffffff;
     background: linear-gradient(135deg, #66adff 0%, var(--accent) 55%, var(--accent-strong) 100%);
     box-shadow: 0 16px 36px rgba(47, 125, 246, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-    corner-shape: squircle;
 }
 
 .about-card h2 {
@@ -1390,8 +1301,6 @@ textarea:focus-visible {
     border: 1px solid rgba(255, 255, 255, 0.48);
     background: rgba(255, 255, 255, 0.16);
     box-shadow: 0 6px 16px rgba(24, 40, 96, 0.06), var(--glass-inset);
-    -webkit-backdrop-filter: blur(20px) saturate(190%) brightness(1.06);
-    backdrop-filter: blur(20px) saturate(190%) brightness(1.06);
     text-align: left;
 }
 
@@ -1434,9 +1343,10 @@ textarea:focus-visible {
     z-index: 100;
     background: var(--bar-gradient);
     border-color: rgba(255, 255, 255, 0.58);
-    -webkit-backdrop-filter: blur(40px) saturate(235%) brightness(1.15) contrast(1.04);
-    backdrop-filter: blur(40px) saturate(235%) brightness(1.15) contrast(1.04);
+    -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.1);
+    backdrop-filter: blur(28px) saturate(190%) brightness(1.1);
     box-shadow: 0 22px 56px rgba(24, 40, 96, 0.24), 0 8px 28px rgba(52, 130, 255, 0.14), var(--glass-inset);
+    overflow: hidden;
 }
 
 .nav-item {
@@ -1466,8 +1376,6 @@ textarea:focus-visible {
     border: 1px solid rgba(255, 255, 255, 0.62);
     background: radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, 0.72), transparent 52%), linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.26));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px rgba(52, 130, 255, 0.2);
-    -webkit-backdrop-filter: blur(14px) saturate(190%);
-    backdrop-filter: blur(14px) saturate(190%);
     opacity: 0;
     transform: scale(0.84);
     transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22, 0.8, 0.36, 1);
@@ -1503,24 +1411,6 @@ textarea:focus-visible {
 
 .nav-item:active {
     transform: scale(0.94);
-}
-
-@keyframes meshFlow {
-    from {
-        transform: translate3d(-2%, -1.5%, 0) scale(1) rotate(0deg);
-    }
-    to {
-        transform: translate3d(2%, 2%, 0) scale(1.08) rotate(4deg);
-    }
-}
-
-@keyframes rimFlow {
-    from {
-        background-position: 0% 0%;
-    }
-    to {
-        background-position: 100% 100%;
-    }
 }
 
 @keyframes dotPulse {
