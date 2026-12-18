@@ -9,15 +9,17 @@
     --error: #ff453a;
     --info: #3482ff;
     --text-primary: #141821;
-    --text-secondary: #687080;
-    --text-tertiary: #98a0ae;
-    --glass-border: rgba(255, 255, 255, 0.68);
-    --glass-shadow: 0 18px 46px rgba(31, 48, 96, 0.13), 0 3px 10px rgba(31, 48, 96, 0.06);
-    --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-    --glass-blur: blur(30px) saturate(195%) brightness(1.04);
-    --panel-gradient: radial-gradient(120% 95% at 12% 0%, rgba(255, 255, 255, 0.58), transparent 52%), linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.34) 46%, rgba(255, 255, 255, 0.24) 100%);
-    --field-bg: rgba(255, 255, 255, 0.46);
-    --field-border: rgba(255, 255, 255, 0.72);
+    --text-secondary: #5f6777;
+    --text-tertiary: #8a92a2;
+    --glass-border: rgba(255, 255, 255, 0.56);
+    --glass-shadow: 0 22px 55px rgba(24, 40, 96, 0.17), 0 7px 24px rgba(52, 130, 255, 0.09);
+    --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(255, 255, 255, 0.26), inset 0 0 26px rgba(255, 255, 255, 0.1);
+    --glass-blur: blur(34px) saturate(220%) brightness(1.12) contrast(1.03);
+    --panel-gradient: radial-gradient(120% 95% at 12% 0%, rgba(255, 255, 255, 0.42), transparent 50%), linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.2) 45%, rgba(255, 255, 255, 0.12) 100%);
+    --bar-gradient: radial-gradient(120% 100% at 10% 0%, rgba(255, 255, 255, 0.48), transparent 48%), linear-gradient(135deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.15) 48%, rgba(255, 255, 255, 0.1));
+    --rim-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(150, 214, 255, 0.6) 24%, rgba(255, 255, 255, 0.16) 46%, rgba(255, 176, 230, 0.5) 72%, rgba(255, 255, 255, 0.85) 100%);
+    --field-bg: rgba(255, 255, 255, 0.32);
+    --field-border: rgba(255, 255, 255, 0.62);
     --hairline: rgba(20, 40, 90, 0.07);
     --radius-sm: 14px;
     --radius-md: 20px;
@@ -43,9 +45,10 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
     color: var(--text-primary);
     background:
-        radial-gradient(120% 85% at 8% 4%, #e8f2ff 0%, transparent 56%),
-        radial-gradient(110% 85% at 96% 8%, #ffe9f5 0%, transparent 54%),
-        linear-gradient(160deg, #f2f7ff 0%, #edf1ff 44%, #fdf0f7 100%);
+        radial-gradient(120% 95% at 8% 0%, #e7f1ff 0%, transparent 54%),
+        radial-gradient(110% 95% at 96% 6%, #ffe5f4 0%, transparent 52%),
+        radial-gradient(100% 90% at 50% 100%, #e4f7ff 0%, transparent 55%),
+        linear-gradient(160deg, #eef5ff 0%, #edf0ff 42%, #fdebf6 100%);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -58,13 +61,13 @@ body::before {
     z-index: 0;
     pointer-events: none;
     background:
-        radial-gradient(circle at 18% 28%, rgba(52, 130, 255, 0.34) 0%, transparent 34%),
-        radial-gradient(circle at 84% 18%, rgba(255, 122, 190, 0.26) 0%, transparent 32%),
-        radial-gradient(circle at 74% 78%, rgba(52, 199, 255, 0.28) 0%, transparent 36%),
-        radial-gradient(circle at 22% 84%, rgba(142, 112, 255, 0.24) 0%, transparent 34%),
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.4) 0%, transparent 46%);
-    filter: blur(64px);
-    animation: meshFlow 20s ease-in-out infinite alternate;
+        radial-gradient(circle at 14% 22%, rgba(47, 128, 255, 0.6) 0%, transparent 32%),
+        radial-gradient(circle at 86% 12%, rgba(255, 105, 180, 0.5) 0%, transparent 30%),
+        radial-gradient(circle at 78% 82%, rgba(52, 210, 255, 0.52) 0%, transparent 34%),
+        radial-gradient(circle at 18% 86%, rgba(140, 100, 255, 0.5) 0%, transparent 32%),
+        radial-gradient(circle at 52% 48%, rgba(90, 240, 200, 0.38) 0%, transparent 28%);
+    filter: blur(58px) saturate(135%);
+    animation: meshFlow 18s ease-in-out infinite alternate;
 }
 
 body::after {
@@ -74,8 +77,8 @@ body::after {
     z-index: 0;
     pointer-events: none;
     background:
-        radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.62), transparent 58%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04) 42%, rgba(255, 255, 255, 0.16));
+        radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.5), transparent 55%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02) 42%, rgba(255, 255, 255, 0.12));
 }
 
 button {
@@ -104,7 +107,7 @@ textarea:focus-visible {
     flex-direction: column;
 }
 
-.glass, .glass-card, .glass-header, .bottom-bar, .chat-topbar, .chat-input-area, .chat-drawer, .wifi-item, .chat-item, .ai-profile-item, .log-item, .wifi-status, .lang-switcher, .radio-group {
+.glass, .glass-card, .glass-header, .bottom-bar, .chat-input-area, .chat-drawer, .wifi-item, .chat-item, .ai-profile-item, .log-item, .wifi-status, .lang-switcher, .radio-group {
     background: var(--panel-gradient);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
@@ -113,16 +116,30 @@ textarea:focus-visible {
     corner-shape: squircle;
 }
 
-.glass-header::before, .bottom-bar::before, .chat-topbar::before, .chat-input-area::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 14%;
-    right: 14%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.98), transparent);
-    pointer-events: none;
-    opacity: 0.85;
+.wifi-item, .chat-item, .ai-profile-item, .log-item, .wifi-status, .lang-switcher, .radio-group {
+    position: relative;
+}
+
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+    .glass-card::after, .glass-header::after, .bottom-bar::after, .chat-input-area::after, .chat-drawer::after, .wifi-item::after, .chat-item::after, .ai-profile-item::after, .log-item::after, .wifi-status::after, .lang-switcher::after, .radio-group::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        padding: 1px;
+        border-radius: inherit;
+        background: var(--rim-gradient);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        opacity: 0.88;
+        pointer-events: none;
+    }
+
+    .glass-header::after, .bottom-bar::after, .chat-input-area::after, .chat-drawer::after {
+        background-size: 220% 220%;
+        animation: rimFlow 9s ease-in-out infinite alternate;
+    }
 }
 
 .glass-header {
@@ -132,29 +149,81 @@ textarea:focus-visible {
     transform: translateX(-50%);
     width: calc(100% - 24px);
     max-width: 516px;
-    height: 52px;
+    height: 56px;
     z-index: 90;
-    border-radius: 26px;
-    display: flex;
+    border-radius: 28px;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 36px;
     align-items: center;
-    justify-content: center;
-    padding: 0 18px;
+    gap: 6px;
+    padding: 0 10px;
+    background: var(--bar-gradient);
+    -webkit-backdrop-filter: blur(38px) saturate(230%) brightness(1.14) contrast(1.04);
+    backdrop-filter: blur(38px) saturate(230%) brightness(1.14) contrast(1.04);
+    box-shadow: 0 18px 46px rgba(24, 40, 96, 0.18), 0 6px 20px rgba(52, 130, 255, 0.12), var(--glass-inset);
     overflow: hidden;
+}
+
+#btn-chat-menu {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.92);
+    transition: opacity var(--transition), transform var(--transition), visibility var(--transition);
+}
+
+#app.chat-active #btn-chat-menu {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+}
+
+.glass-header .icon-btn.menu-btn {
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.26);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 12px rgba(31, 48, 96, 0.08);
+    -webkit-backdrop-filter: blur(12px) saturate(170%);
+    backdrop-filter: blur(12px) saturate(170%);
 }
 
 .header-content {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    min-width: 0;
     height: 100%;
 }
 
-.header-content h1 {
-    font-size: 17px;
+.header-content h1,
+.chat-title {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16.5px;
     font-weight: 750;
     letter-spacing: 0.01em;
-    white-space: nowrap;
+    text-align: center;
+}
+
+.chat-title {
+    display: none;
+}
+
+#app.chat-active #app-title {
+    display: none;
+}
+
+#app.chat-active .chat-title {
+    display: block;
+}
+
+.header-status {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 6px;
 }
 
 .status-dot {
@@ -176,8 +245,6 @@ textarea:focus-visible {
 .pages {
     flex: 1;
     position: relative;
-    margin-top: calc(72px + env(safe-area-inset-top));
-    margin-bottom: calc(96px + env(safe-area-inset-bottom));
     overflow: hidden;
 }
 
@@ -216,7 +283,7 @@ textarea:focus-visible {
 
 .page-inner {
     min-height: 100%;
-    padding: 6px 14px 26px;
+    padding: calc(84px + env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom));
 }
 
 #page-chat {
@@ -270,8 +337,8 @@ textarea:focus-visible {
     gap: 4px;
     padding: 4px;
     border-radius: 18px;
-    background: rgba(255, 255, 255, 0.34);
-    box-shadow: inset 0 1px 2px rgba(30, 45, 90, 0.06);
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 1px 2px rgba(30, 45, 90, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 .lang-btn {
@@ -288,9 +355,11 @@ textarea:focus-visible {
 }
 
 .lang-btn.active {
-    background: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.74));
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.38));
     color: var(--accent);
-    box-shadow: 0 4px 12px rgba(31, 48, 96, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    box-shadow: 0 4px 14px rgba(31, 48, 96, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
 }
 
 .lang-btn:active {
@@ -356,11 +425,11 @@ textarea:focus-visible {
     margin-bottom: 14px;
     padding: 2px 14px;
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.3);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
-    backdrop-filter: blur(16px) saturate(160%);
-    border-color: rgba(255, 255, 255, 0.56);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.18);
+    -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.06);
+    backdrop-filter: blur(24px) saturate(190%) brightness(1.06);
+    border-color: rgba(255, 255, 255, 0.48);
+    box-shadow: 0 6px 18px rgba(24, 40, 96, 0.06), var(--glass-inset);
 }
 
 .wifi-status-row {
@@ -559,11 +628,11 @@ textarea:focus-visible {
     gap: 10px;
     padding: 11px 12px 11px 14px;
     border-radius: 18px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.28));
-    border-color: rgba(255, 255, 255, 0.62);
-    box-shadow: 0 4px 14px rgba(31, 48, 96, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.82);
-    -webkit-backdrop-filter: blur(18px) saturate(170%);
-    backdrop-filter: blur(18px) saturate(170%);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.16));
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 6px 18px rgba(24, 40, 96, 0.06), var(--glass-inset);
+    -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
+    backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
     transition: var(--transition);
 }
 
@@ -665,18 +734,18 @@ textarea:focus-visible {
     gap: 10px;
     padding: 12px 12px 12px 14px;
     border-radius: 20px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.28));
-    border-color: rgba(255, 255, 255, 0.62);
-    box-shadow: 0 4px 14px rgba(31, 48, 96, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.82);
-    -webkit-backdrop-filter: blur(18px) saturate(170%);
-    backdrop-filter: blur(18px) saturate(170%);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.16));
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 6px 18px rgba(24, 40, 96, 0.06), var(--glass-inset);
+    -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
+    backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
     transition: var(--transition);
 }
 
 .ai-profile-item.active {
-    border-color: rgba(52, 130, 255, 0.38);
-    background: linear-gradient(135deg, rgba(52, 130, 255, 0.15), rgba(255, 255, 255, 0.55));
-    box-shadow: 0 8px 22px rgba(52, 130, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    border-color: rgba(52, 130, 255, 0.45);
+    background: radial-gradient(120% 100% at 12% 0%, rgba(255, 255, 255, 0.46), transparent 54%), linear-gradient(135deg, rgba(52, 130, 255, 0.24), rgba(255, 255, 255, 0.26));
+    box-shadow: 0 10px 26px rgba(52, 130, 255, 0.15), var(--glass-inset);
 }
 
 .ai-profile-info {
@@ -748,11 +817,11 @@ textarea:focus-visible {
     gap: 4px;
     padding: 4px;
     border-radius: 18px;
-    background: rgba(255, 255, 255, 0.32);
-    border-color: rgba(255, 255, 255, 0.56);
-    box-shadow: inset 0 1px 2px rgba(30, 45, 90, 0.05);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
-    backdrop-filter: blur(16px) saturate(160%);
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: inset 0 1px 2px rgba(30, 45, 90, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(22px) saturate(185%) brightness(1.05);
+    backdrop-filter: blur(22px) saturate(185%) brightness(1.05);
 }
 
 .radio-item {
@@ -777,9 +846,9 @@ textarea:focus-visible {
 }
 
 .radio-item:has(input:checked) {
-    background: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.72));
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.38));
     color: var(--accent);
-    box-shadow: 0 4px 12px rgba(31, 48, 96, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    box-shadow: 0 4px 14px rgba(31, 48, 96, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .radio-item:has(input:focus-visible) {
@@ -860,55 +929,30 @@ textarea:focus-visible {
 .chat-layout {
     height: 100%;
     min-height: 0;
-    padding: 2px 0 8px;
+    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-}
-
-.chat-topbar {
-    position: relative;
-    flex-shrink: 0;
-    height: 50px;
-    margin: 0 12px;
-    padding: 0 8px;
-    border-radius: 22px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    overflow: hidden;
-}
-
-.chat-title {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 0.005em;
 }
 
 .icon-btn {
     width: 36px;
     height: 36px;
     flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.62);
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.48);
+    background: rgba(255, 255, 255, 0.34);
     color: var(--text-primary);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86), 0 3px 10px rgba(24, 40, 96, 0.06);
     transition: var(--transition);
     corner-shape: squircle;
 }
 
 .icon-btn.menu-btn {
-    background: rgba(255, 255, 255, 0.56);
+    background: rgba(255, 255, 255, 0.3);
 }
 
 .icon-btn:active {
@@ -927,10 +971,10 @@ textarea:focus-visible {
     flex-direction: column;
     gap: 14px;
     border-radius: 30px;
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.58));
-    -webkit-backdrop-filter: blur(34px) saturate(200%) brightness(1.03);
-    backdrop-filter: blur(34px) saturate(200%) brightness(1.03);
-    box-shadow: 18px 24px 60px rgba(25, 40, 90, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(255, 255, 255, 0.24);
+    background: radial-gradient(120% 100% at 10% 0%, rgba(255, 255, 255, 0.52), transparent 48%), linear-gradient(155deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.22) 55%, rgba(255, 255, 255, 0.18));
+    -webkit-backdrop-filter: blur(38px) saturate(225%) brightness(1.1) contrast(1.03);
+    backdrop-filter: blur(38px) saturate(225%) brightness(1.1) contrast(1.03);
+    box-shadow: 18px 24px 60px rgba(24, 40, 96, 0.24), 0 8px 28px rgba(52, 130, 255, 0.12), var(--glass-inset);
     transform: translateX(calc(-100% - 24px));
     visibility: hidden;
     transition: transform 0.34s cubic-bezier(0.22, 0.8, 0.36, 1), visibility 0.34s;
@@ -999,18 +1043,18 @@ textarea:focus-visible {
     gap: 8px;
     padding: 11px 10px 11px 14px;
     border-radius: 18px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.54), rgba(255, 255, 255, 0.26));
-    border-color: rgba(255, 255, 255, 0.6);
-    box-shadow: 0 4px 12px rgba(31, 48, 96, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
-    backdrop-filter: blur(16px) saturate(160%);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.15));
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 6px 16px rgba(24, 40, 96, 0.05), var(--glass-inset);
+    -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
+    backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
     transition: var(--transition);
 }
 
 .chat-item.active {
-    background: linear-gradient(135deg, rgba(52, 130, 255, 0.16), rgba(255, 255, 255, 0.56));
-    border-color: rgba(52, 130, 255, 0.3);
-    box-shadow: 0 8px 18px rgba(52, 130, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.86);
+    background: radial-gradient(120% 100% at 12% 0%, rgba(255, 255, 255, 0.44), transparent 54%), linear-gradient(135deg, rgba(52, 130, 255, 0.24), rgba(255, 255, 255, 0.24));
+    border-color: rgba(52, 130, 255, 0.42);
+    box-shadow: 0 10px 24px rgba(52, 130, 255, 0.14), var(--glass-inset);
 }
 
 .chat-item .chat-name {
@@ -1084,7 +1128,7 @@ textarea:focus-visible {
     flex-direction: column;
     gap: 12px;
     overflow-y: auto;
-    padding: 10px 2px 88px;
+    padding: calc(84px + env(safe-area-inset-top)) 2px calc(166px + env(safe-area-inset-bottom));
     overscroll-behavior: contain;
     scrollbar-width: none;
 }
@@ -1121,20 +1165,21 @@ textarea:focus-visible {
 
 .message.bot .message-bubble {
     color: var(--text-primary);
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.46));
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.78);
+    background: radial-gradient(120% 100% at 12% 0%, rgba(255, 255, 255, 0.5), transparent 52%), linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.24) 55%, rgba(255, 255, 255, 0.16));
+    -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.08);
+    backdrop-filter: blur(26px) saturate(210%) brightness(1.08);
+    border: 1px solid rgba(255, 255, 255, 0.62);
     border-bottom-left-radius: 8px;
-    box-shadow: 0 8px 22px rgba(31, 48, 96, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 26px rgba(24, 40, 96, 0.12), 0 4px 14px rgba(52, 130, 255, 0.08), var(--glass-inset);
     corner-shape: squircle;
 }
 
 .message.user .message-bubble {
     color: #ffffff;
-    background: linear-gradient(135deg, #559fff 0%, var(--accent) 50%, var(--accent-strong) 100%);
+    background: linear-gradient(135deg, #62acff 0%, var(--accent) 48%, var(--accent-strong) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     border-bottom-right-radius: 8px;
-    box-shadow: 0 10px 24px rgba(47, 125, 246, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 12px 28px rgba(47, 125, 246, 0.32), 0 4px 14px rgba(52, 130, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     corner-shape: squircle;
 }
 
@@ -1161,16 +1206,18 @@ textarea:focus-visible {
     position: absolute;
     left: 12px;
     right: 12px;
-    bottom: 12px;
+    bottom: calc(92px + env(safe-area-inset-bottom));
     z-index: 10;
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 6px 6px 6px 18px;
     border-radius: 30px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.44));
-    border-color: rgba(255, 255, 255, 0.74);
-    box-shadow: 0 16px 40px rgba(31, 48, 96, 0.18), 0 3px 10px rgba(31, 48, 96, 0.08), var(--glass-inset);
+    background: var(--bar-gradient);
+    border-color: rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(38px) saturate(230%) brightness(1.14) contrast(1.04);
+    backdrop-filter: blur(38px) saturate(230%) brightness(1.14) contrast(1.04);
+    box-shadow: 0 18px 46px rgba(24, 40, 96, 0.2), 0 6px 20px rgba(52, 130, 255, 0.12), var(--glass-inset);
 }
 
 .chat-input-area input {
@@ -1228,11 +1275,11 @@ textarea:focus-visible {
     gap: 10px;
     padding: 12px 14px;
     border-radius: 18px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.28));
-    border-color: rgba(255, 255, 255, 0.62);
-    box-shadow: 0 4px 14px rgba(31, 48, 96, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.82);
-    -webkit-backdrop-filter: blur(18px) saturate(165%);
-    backdrop-filter: blur(18px) saturate(165%);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.16));
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 6px 18px rgba(24, 40, 96, 0.06), var(--glass-inset);
+    -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
+    backdrop-filter: blur(24px) saturate(200%) brightness(1.06);
     font-size: 13px;
     animation: fadeInUp 0.26s ease;
 }
@@ -1292,7 +1339,7 @@ textarea:focus-visible {
     align-items: center;
     justify-content: center;
     min-height: 100%;
-    padding: 8px 14px 28px;
+    padding: calc(84px + env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom));
 }
 
 .about-card {
@@ -1340,9 +1387,11 @@ textarea:focus-visible {
 .about-info {
     padding: 2px 14px;
     border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.56);
-    background: rgba(255, 255, 255, 0.28);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 16px rgba(24, 40, 96, 0.06), var(--glass-inset);
+    -webkit-backdrop-filter: blur(20px) saturate(190%) brightness(1.06);
+    backdrop-filter: blur(20px) saturate(190%) brightness(1.06);
     text-align: left;
 }
 
@@ -1383,11 +1432,11 @@ textarea:focus-visible {
     align-items: center;
     gap: 4px;
     z-index: 100;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.38) 48%, rgba(255, 255, 255, 0.3));
-    border-color: rgba(255, 255, 255, 0.74);
-    -webkit-backdrop-filter: blur(34px) saturate(210%) brightness(1.05);
-    backdrop-filter: blur(34px) saturate(210%) brightness(1.05);
-    box-shadow: 0 20px 50px rgba(30, 45, 95, 0.22), 0 4px 14px rgba(30, 45, 95, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.24);
+    background: var(--bar-gradient);
+    border-color: rgba(255, 255, 255, 0.58);
+    -webkit-backdrop-filter: blur(40px) saturate(235%) brightness(1.15) contrast(1.04);
+    backdrop-filter: blur(40px) saturate(235%) brightness(1.15) contrast(1.04);
+    box-shadow: 0 22px 56px rgba(24, 40, 96, 0.24), 0 8px 28px rgba(52, 130, 255, 0.14), var(--glass-inset);
 }
 
 .nav-item {
@@ -1414,8 +1463,11 @@ textarea:focus-visible {
     inset: 0;
     z-index: -1;
     border-radius: 24px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.5));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 8px 18px rgba(52, 130, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    background: radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, 0.72), transparent 52%), linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.26));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px rgba(52, 130, 255, 0.2);
+    -webkit-backdrop-filter: blur(14px) saturate(190%);
+    backdrop-filter: blur(14px) saturate(190%);
     opacity: 0;
     transform: scale(0.84);
     transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22, 0.8, 0.36, 1);
@@ -1462,6 +1514,15 @@ textarea:focus-visible {
     }
 }
 
+@keyframes rimFlow {
+    from {
+        background-position: 0% 0%;
+    }
+    to {
+        background-position: 100% 100%;
+    }
+}
+
 @keyframes dotPulse {
     0%, 100% {
         opacity: 1;
@@ -1502,12 +1563,12 @@ textarea:focus-visible {
 @media (hover: hover) {
     .glass-card:hover {
         transform: translateY(-1px);
-        box-shadow: 0 22px 54px rgba(31, 48, 96, 0.16), 0 4px 12px rgba(31, 48, 96, 0.07), var(--glass-inset);
+        box-shadow: 0 26px 60px rgba(24, 40, 96, 0.2), 0 8px 26px rgba(52, 130, 255, 0.12), var(--glass-inset);
     }
 
     .chat-item:hover {
-        background: linear-gradient(135deg, rgba(52, 130, 255, 0.12), rgba(255, 255, 255, 0.52));
-        border-color: rgba(52, 130, 255, 0.24);
+        background: radial-gradient(120% 100% at 12% 0%, rgba(255, 255, 255, 0.46), transparent 54%), linear-gradient(135deg, rgba(52, 130, 255, 0.18), rgba(255, 255, 255, 0.2));
+        border-color: rgba(52, 130, 255, 0.32);
     }
 
     .chat-item:hover .chat-actions,
@@ -1540,10 +1601,6 @@ textarea:focus-visible {
         border-radius: 24px;
     }
 
-    .chat-topbar {
-        margin: 0 8px;
-    }
-
     .chat-main {
         padding: 0 8px;
     }
@@ -1551,11 +1608,16 @@ textarea:focus-visible {
     .chat-input-area {
         left: 8px;
         right: 8px;
-        bottom: 8px;
+        bottom: calc(90px + env(safe-area-inset-bottom));
     }
 
     .glass-header {
         width: calc(100% - 18px);
+    }
+
+    .header-content h1,
+    .chat-title {
+        font-size: 16px;
     }
 
     .bottom-bar {

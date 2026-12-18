@@ -172,12 +172,14 @@
         }
     }
 
+    const appRoot = document.getElementById('app');
     const navItems = document.querySelectorAll('.nav-item');
     const pages = document.querySelectorAll('.page');
 
     function switchPage(pageId) {
         pages.forEach(page => page.classList.toggle('active', page.id === pageId));
         navItems.forEach(item => item.classList.toggle('active', item.dataset.page === pageId));
+        if (appRoot) appRoot.classList.toggle('chat-active', pageId === 'page-chat');
     }
 
     navItems.forEach(item => item.addEventListener('click', () => switchPage(item.dataset.page)));

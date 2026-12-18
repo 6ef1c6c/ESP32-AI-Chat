@@ -8,24 +8,23 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="app">
+    <div id="app" class="chat-active">
         <header class="glass-header">
+            <button id="btn-chat-menu" class="icon-btn menu-btn" aria-label="菜单">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
             <div class="header-content">
+                <h1 id="app-title">ESP32 AI Chat</h1>
+                <span class="chat-title" id="chat-title" data-i18n="chat.sidebar_title">会话</span>
+            </div>
+            <div class="header-status">
                 <div class="status-dot"></div>
-                <h1>ESP32 AI Chat</h1>
             </div>
         </header>
 
         <main class="pages">
             <section id="page-chat" class="page active">
                 <div class="page-inner chat-layout">
-                    <div class="chat-topbar">
-                        <button id="btn-chat-menu" class="icon-btn menu-btn" aria-label="菜单">
-                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-                        </button>
-                        <span class="chat-title" id="chat-title" data-i18n="chat.sidebar_title">会话</span>
-                    </div>
-
                     <div class="chat-main">
                         <div class="chat-messages" id="chat-messages"></div>
                         <div class="chat-input-area glass">
