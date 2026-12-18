@@ -21,7 +21,7 @@
             'logs.status_failed': '获取状态失败', 'logs.system_status_failed': '获取系统状态失败',
             'logs.load_ai_failed': '加载 AI 配置失败', 'logs.load_log_level_failed': '加载日志等级失败', 'logs.load_rgb_failed': '加载 RGB 设置失败',
             'settings.language.title': '语言 / Language',
-            'settings.status.title': '系统状态', 'settings.status.mem': '内存占用', 'settings.status.flash': 'Flash 剩余', 'settings.status.temp': 'CPU 温度',
+            'settings.status.title': '系统状态', 'settings.status.cpu': 'CPU 占用', 'settings.status.mem': '内存占用', 'settings.status.flash': 'Flash 剩余', 'settings.status.temp': 'CPU 温度',
             'settings.rgb.title': 'RGB 灯', 'settings.rgb.red': '红', 'settings.rgb.green': '绿', 'settings.rgb.blue': '蓝', 'settings.rgb.gradient': '渐变', 'settings.rgb.off': '关闭', 'settings.rgb.pin': '数据引脚', 'settings.rgb.save_btn': '保存 RGB 设置',
             'settings.ai.title': 'AI 配置', 'settings.ai.api_url': 'API 地址', 'settings.ai.api_url_placeholder': 'https://api.example.com/v1/chat/completions',
             'settings.ai.api_key': 'API Key', 'settings.ai.api_key_placeholder': '输入 API Key',
@@ -69,7 +69,7 @@
             'logs.status_failed': 'Failed to get status', 'logs.system_status_failed': 'Failed to get system status',
             'logs.load_ai_failed': 'Failed to load AI config', 'logs.load_log_level_failed': 'Failed to load log level', 'logs.load_rgb_failed': 'Failed to load RGB settings',
             'settings.language.title': 'Language / 语言',
-            'settings.status.title': 'System Status', 'settings.status.mem': 'Memory Usage', 'settings.status.flash': 'Flash Free', 'settings.status.temp': 'CPU Temp',
+            'settings.status.title': 'System Status', 'settings.status.cpu': 'CPU Usage', 'settings.status.mem': 'Memory Usage', 'settings.status.flash': 'Flash Free', 'settings.status.temp': 'CPU Temp',
             'settings.rgb.title': 'RGB LED', 'settings.rgb.red': 'Red', 'settings.rgb.green': 'Green', 'settings.rgb.blue': 'Blue', 'settings.rgb.gradient': 'Gradient', 'settings.rgb.off': 'Off', 'settings.rgb.pin': 'Data Pin', 'settings.rgb.save_btn': 'Save RGB Settings',
             'settings.ai.title': 'AI Config', 'settings.ai.api_url': 'API URL', 'settings.ai.api_url_placeholder': 'https://api.example.com/v1/chat/completions',
             'settings.ai.api_key': 'API Key', 'settings.ai.api_key_placeholder': 'Enter API Key',
@@ -776,6 +776,8 @@
 
     const metricTempValue = document.getElementById('metric-temp-value');
     const metricTempBar = document.getElementById('metric-temp-bar');
+    const metricCpuValue = document.getElementById('metric-cpu-value');
+    const metricCpuBar = document.getElementById('metric-cpu-bar');
     const metricMemValue = document.getElementById('metric-mem-value');
     const metricMemBar = document.getElementById('metric-mem-bar');
     const metricFlashValue = document.getElementById('metric-flash-value');
@@ -820,6 +822,9 @@
 
             metricTempValue.textContent = fmtTemp(status.temp);
             updateTempBar(metricTempBar, status.temp);
+
+            metricCpuValue.textContent = fmtPercent(status.cpu);
+            updateProgressBar(metricCpuBar, status.cpu);
 
             metricMemValue.textContent = fmtPercent(status.mem.percent) + ' (' + formatBytes(status.mem.free) + ' / ' + formatBytes(status.mem.total) + ')';
             updateProgressBar(metricMemBar, status.mem.percent);

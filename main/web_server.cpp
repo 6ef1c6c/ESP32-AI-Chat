@@ -345,6 +345,7 @@ static esp_err_t api_system_status(httpd_req_t* req) {
     cJSON* root = cJSON_CreateObject();
 
     cJSON_AddNumberToObject(root, "temp", status.temp_celsius);
+    cJSON_AddNumberToObject(root, "cpu", status.cpu_percent);
 
     cJSON* mem = cJSON_CreateObject();
     cJSON_AddNumberToObject(mem, "percent", status.mem_percent);
